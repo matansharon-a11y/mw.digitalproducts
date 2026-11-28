@@ -92,6 +92,9 @@ $("#gate-form").addEventListener("submit", async (e) => {
 
 let entering = false;   // boot() and the SIGNED_IN event can both arrive on a reload: open the admin once
 supabase?.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") { sessionLost(); return; }
+  // another tab signed in with a different account: start again with that one, never show one account's admin as another's
+  if (event === "SIGNED_IN" && session && !app.hidden && session.user.email !== $("#admin-email").textContent) { location.reload(); return; }
   if (event === "SIGNED_IN" && session && app.hidden && !gate.classList.contains("is-checking") && !entering) {
     entering = true;
     enter(session.user).finally(() => { entering = false; });
@@ -250,7 +253,20 @@ $("#subnav").addEventListener("keydown", (e) => {
 });
 window.addEventListener("popstate", () => show(location.hash.slice(1) || "overview", { history: false }));
 
-function check(error) { if (error) { toast(error.message, { type: "error", timeout: 7000 }); throw error; } }
+function check(error) {
+  if (error && /auth session missing|jwt expired|refresh token/i.test(error.message || "")) { sessionLost(); throw error; }
+  if (error) { toast(error.message, { type: "error", timeout: 7000 }); throw error; }
+}
+
+// The sign-in ended while the admin was open (signed out or into another account in another tab of the shop, or the
+// session ran out; Jeinna, 28 Nov 2026: "Auth session missing!" four times): back to the sign-in form, once, with a reason.
+function sessionLost() {
+  if (app.hidden) return;
+  app.hidden = true;
+  gate.hidden = false;
+  $("#gate-form").hidden = false;
+  $("#gate-msg").textContent = "You were signed out (maybe in another tab of the shop). Please sign in again.";
+}
 
 // ---------------------------------------------------------------- overview
 let periodDays = 7;
