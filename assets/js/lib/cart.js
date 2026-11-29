@@ -640,7 +640,7 @@ export function initCart() {
   // My downloads takes what the buyer now owns out of the saved cart (account.js), then tells the cart here
   window.addEventListener("mwp-cart-changed", () => { memory = null; refresh(); });
   refresh();
-  initReferral(refresh);   // an affiliate's ?code= link: remembered for 30 days, 10% off in the cart
+  initReferral(refresh);   // an affiliate's ?code= link: remembered for 30 days, 5% off in the cart
   loadProvider(refresh);   // Lemon Squeezy, or Dodo Payments after the switch (one payment for the whole cart)
   // The ☰ menu's "Your account": who is signed in, and Sign out; else Sign in (the header has no account icon since
   // 25 Oct 2026). Only someone with a saved sign-in loads the account code.

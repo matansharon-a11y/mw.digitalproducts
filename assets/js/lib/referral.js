@@ -1,5 +1,5 @@
 // The MWP Affiliate Program in the cart (Matan, 18 Nov 2026). An affiliate's link — any shop address with
-// ?code=MWPKELVIN10 — is remembered on this device for 30 days. While their code is active, the cart takes 10% off and
+// ?code=MWPKELVIN5 — is remembered on this device for 30 days. While their code is active, the cart takes 5% off and
 // every checkout carries the code (so Lemon Squeezy charges the same price) and the affiliate as "ref" (so the sale is
 // theirs even if the buyer ends up paying with another code). Checkout accepts one discount code: during a sale the
 // buyer gets whichever discount is bigger, and the affiliate still earns from the sale through the link.
@@ -33,12 +33,12 @@ function refDiscount() {
   const today = new Date().toISOString().slice(0, 10);
   if (r.starts_on && today < r.starts_on) return null;
   if (r.ends_on && today >= r.ends_on) return null;
-  return { pct: r.pct || 10, code: r.code, affiliate: true };
+  return { pct: r.pct || 5, code: r.code, affiliate: true };
 }
 
 // The discounts the cart and checkout use for one product. Lemon Squeezy takes one code: the sale's or the
 // affiliate's, whichever is bigger. Dodo Payments stacks codes (Matan: the affiliate code combines with other
-// discounts): the sale first, then the affiliate's 10% off what's left.
+// discounts): the sale first, then the affiliate's 5% off what's left.
 export function offersFor(slug) {
   const sale = saleFor(slug), ref = refDiscount();
   if (!sale || !ref) return [sale || ref].filter(Boolean);
@@ -87,7 +87,7 @@ export async function initReferral(onChange) {
   if (r.checked && Date.now() - r.checked < RECHECK_MS) return;
   try {
     const c = await check(r.code);
-    write({ ...r, valid: Boolean(c.valid), pct: c.pct || 10, starts_on: c.starts_on || null, ends_on: c.ends_on || null, checked: Date.now() });
+    write({ ...r, valid: Boolean(c.valid), pct: c.pct || 5, starts_on: c.starts_on || null, ends_on: c.ends_on || null, checked: Date.now() });
     onChange?.();
   } catch { /* offline: keep what we had */ }
 }

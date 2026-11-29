@@ -1583,7 +1583,7 @@ function inviteText(r, link) {
 היי ${first},
 
 אני רוצה להזמין אותך לתוכנית השותפים של MWP, שמתחילה בינואר 2027.
-תקבל/י גישה חינם לכל הכלים של MWP, כולל כל עדכון, וקוד אישי, ${r.code}: ‏10% הנחה לעוקבים שלך ו־10% מכל מכירה שהוא מביא.
+תקבל/י גישה חינם לכל הכלים של MWP, כולל כל עדכון, וקוד אישי, ${r.code}: ‏5% הנחה לעוקבים שלך ו־5% מכל מכירה שהוא מביא.
 
 כל הפרטים נמצאים בעמוד האישי שלך, ושם אפשר להצטרף בלחיצה אחת:
 ${link}
@@ -1596,7 +1596,7 @@ ${link}
 Hi ${first},
 
 I'd love to invite you to the MWP Affiliate Program, starting in January 2027.
-You'll get every MWP tool free, with every update, and your own code, ${r.code}: 10% off for your followers, and 10% of every sale it brings.
+You'll get every MWP tool free, with every update, and your own code, ${r.code}: 5% off for your followers, and 5% of every sale it brings.
 
 Everything is on your personal page, where you can join with one click:
 ${link}
@@ -1658,11 +1658,11 @@ async function loadAffiliates() {
     { label: "Note", value: (r) => r.note || "" },
   ], paid.data || []);
 }
-$("#aff-form").elements.namedItem("name").addEventListener("input", (e) => {   // suggests MWP + first name + 10 while the code is empty
+$("#aff-form").elements.namedItem("name").addEventListener("input", (e) => {   // suggests MWP + first name + 5 while the code is empty
   const f = e.currentTarget.form, code = f.elements.code;
   if (code.dataset.typed) return;
   const first = (e.currentTarget.value.trim().split(/\s+/)[0] || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  code.value = first ? `MWP${first}10` : "";
+  code.value = first ? `MWP${first}5` : "";
 });
 $("#aff-form").elements.code.addEventListener("input", (e) => { e.currentTarget.dataset.typed = "1"; });
 $("#aff-form").addEventListener("submit", async (e) => {

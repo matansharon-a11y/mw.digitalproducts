@@ -187,8 +187,8 @@ function affiliateHTML(a) {
       <div class="aff-box"><p class="aff-l">${T("Your link", "הקישור שלכם")}</p><p class="aff-link" dir="ltr">${esc(link.replace("https://", ""))}</p>
         <button class="btn btn--ghost btn--sm" type="button" data-copy="${esc(link)}">${COPY_IC}${T("Copy link", "העתקת הקישור")}</button></div>
     </div>
-    <p class="meta">${T("Your followers get 10% off with the code, or through the link (it applies the code for them for 30 days). You earn 10% of what they pay.",
-      "העוקבים שלכם מקבלים 10% הנחה עם הקוד, או דרך הקישור (הוא מפעיל את הקוד בשבילם למשך 30 יום). אתם מרוויחים 10% ממה שהם משלמים.")}</p>`}
+    <p class="meta">${T("Your followers get 5% off with the code, or through the link (it applies the code for them for 30 days). You earn 5% of what they pay.",
+      "העוקבים שלכם מקבלים 5% הנחה עם הקוד, או דרך הקישור (הוא מפעיל את הקוד בשבילם למשך 30 יום). אתם מרוויחים 5% ממה שהם משלמים.")}</p>`}
     <div class="aff-tiles">
       <div class="aff-tile"><b>${usd(a.on_hold_cents)}</b><span>${T("On hold", "בהמתנה")}</span><small>${T("Sales in their 14-day refund period", "מכירות בתוך 14 ימי ההחזר")}</small></div>
       <div class="aff-tile"><b>${usd(a.ready_cents)}</b><span>${T("Ready", "מוכן לתשלום")}</span><small>${toGo && a.status !== "ended" ? T(`${usd(toGo)} to go until $100`, `עוד ${usd(toGo)} עד 100$`) : T("Paid around the 15th", "ישולם בסביבות ה־15")}</small></div>

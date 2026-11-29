@@ -23,18 +23,18 @@ TOOLS = [  # (name, line) English, Hebrew
 CARDS = [  # number, title, points: English, then Hebrew
     (1, ("What you get", "מה מקבלים"), (
         ["Free access to all MWP tools, with every update",
-         "Your personal code, like <b class=code>MWPKELVIN10</b>: 10% off for your followers",
-         "10% of every sale made with your code"],
+         "Your personal code, like <b class=code>MWPKELVIN5</b>: 5% off for your followers",
+         "5% of every sale made with your code"],
         ["גישה חינם לכל הכלים של MWP, כולל כל עדכון",
-         "קוד אישי, כמו <b class=code>MWPKELVIN10</b>: ‏10% הנחה לעוקבים שלכם",
-         "‏10% מכל מכירה שנעשית עם הקוד שלכם"])),
+         "קוד אישי, כמו <b class=code>MWPKELVIN5</b>: ‏5% הנחה לעוקבים שלכם",
+         "‏5% מכל מכירה שנעשית עם הקוד שלכם"])),
     (2, ("What we ask, each month", "מה אנחנו מבקשים, בכל חודש"), (
-        ["One post and one story. A video is always welcome.",
+        ["One post, one reel and four stories, plus a mention in your YouTube videos.",
          "Tag <span dir=ltr>@mw_phototours</span>, with <span dir=ltr>#mwppresets #mwppanel #jointhewildsideofphotography</span>",
          "The Paid partnership label on every post",
          "Your own words: how you use the tools, and how they help beginners or pros",
          "A collab post with MWP, when it fits"],
-        ["פוסט אחד וסטורי אחד. סרטון תמיד יתקבל בשמחה.",
+        ["פוסט אחד, ריל אחד וארבעה סטוריז, וגם אזכור בסרטונים שלכם ביוטיוב.",
          "תיוג <span dir=ltr>@mw_phototours</span>, עם <span dir=ltr>#mwppresets #mwppanel #jointhewildsideofphotography</span>",
          "התווית \"שותפות בתשלום\" בכל פוסט",
          "במילים שלכם: איך אתם משתמשים בכלים, ואיך הם עוזרים למתחילים או למקצוענים",
@@ -81,7 +81,7 @@ def block(i):
 <div class="you" data-you hidden>
 <p class="you-hi">{t("Hi", "היי")} <span data-name></span>. {t("Your code:", "הקוד שלכם:")}</p>
 <p class="you-code" dir="ltr" data-code></p>
-<p class="you-when">{t("10% off for your followers, from", "‏10% הנחה לעוקבים שלכם, החל מ־")} <span data-start></span></p>
+<p class="you-when">{t("5% off for your followers, from", "‏5% הנחה לעוקבים שלכם, החל מ־")} <span data-start></span></p>
 </div>
 <p class="cta"><a class="btn" href="#join">{t("Join the program", "להצטרפות לתוכנית")}</a></p>
 </div>

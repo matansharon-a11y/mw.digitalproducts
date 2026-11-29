@@ -86,7 +86,7 @@ const paid = T.affiliate_commissions.find((x) => x.order_id === "o-link")!;
 ok(paid.status === "paid" && /deduct/.test(String(paid.void_reason)), "refund after it was paid: kept, flagged to deduct");
 
 // codes and dates
-ok(suggestCode("Kelvin Smith") === "MWPKELVIN10" && suggestCode("  Zoë ") === "MWPZOE10", "suggested code: MWP + first name + 10");
+ok(suggestCode("Kelvin Smith") === "MWPKELVIN5" && suggestCode("  Zoë ") === "MWPZOE5", "suggested code: MWP + first name + 5");
 ok(JSON.stringify(agreementDates(new Date("2026-11-20T10:00:00Z"))) === '{"starts_on":"2027-01-01","ends_on":"2028-01-01"}', "joining now: from 1 Jan 2027 for a year");
 ok(JSON.stringify(agreementDates(new Date("2027-03-05T10:00:00Z"))) === '{"starts_on":"2027-03-05","ends_on":"2028-03-05"}', "joining later: from that day for a year");
 

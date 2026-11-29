@@ -8,19 +8,19 @@
 //
 // Who earns: an order paid with the affiliate's code ("code"), or, when the buyer came through the affiliate's link
 // and paid with another code or none ("link"). Never the affiliate's own purchase. Not before their start date or
-// after their agreement ended. 10% of what the buyer paid (after the discount: Matan, 18 Nov 2026). A sale counts
+// after their agreement ended. 5% of what the buyer paid (after the discount; Matan, 29 Nov 2026: 5% off and 5% to the affiliate, was 10% and 10%). A sale counts
 // 14 days after the order (the refund period); a full refund before then voids it.
 // ============================================================================
 import { AMBASSADOR_PRODUCTS } from "./ambassador.ts";
 
 export const PROGRAM_START = "2027-01-01";   // codes work from this day at the earliest
 export const HOLD_DAYS = 14;                 // the refund period
-export const DISCOUNT_PCT = 10;              // buyers' discount with an affiliate code
+export const DISCOUNT_PCT = 5;              // buyers' discount with an affiliate code
 export const AFFILIATE_PRODUCTS = AMBASSADOR_PRODUCTS;   // every MWP tool, free (the guides to read online)
 export const TERMS_VERSION = "2026-11-18.1";
 export const CODE_RE = /^[A-Z0-9]{4,32}$/;
 
-// "Kelvin Smith" → MWPKELVIN10 (the first name, Latin letters only)
+// "Kelvin Smith" → MWPKELVIN5 (the first name, Latin letters only)
 export function suggestCode(name: string): string {
   const first = String(name ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").trim().split(/\s+/)[0] ?? "";
   const letters = first.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
@@ -53,7 +53,7 @@ export async function recordAffiliateSale(db: any, o: {
   code?: string | null; ref?: string | null; testMode?: boolean;
 }): Promise<{ affiliate: string; amount_cents: number } | null> {
   if (o.testMode) return null;   // test orders never earn
-  // `code` can list several (Dodo stacks codes: "NOVEMBER15,MWPKELVIN10"): the affiliate's one is picked below
+  // `code` can list several (Dodo stacks codes: "NOVEMBER15,MWPKELVIN5"): the affiliate's one is picked below
   const codes = String(o.code ?? "").split(",").map(cleanCode).filter(Boolean), ref = cleanCode(o.ref);
   if (!codes.length && !ref) return null;
   const wanted = [...new Set([...codes, ref].filter(Boolean))];
@@ -69,7 +69,7 @@ export async function recordAffiliateSale(db: any, o: {
   if (a.starts_on && day(at) < a.starts_on) return null;                 // before their agreement began
   if (a.ended_at && at.getTime() > Date.parse(a.ended_at)) return null;   // after it ended
   if (a.customer_id === o.customerId || a.email === o.buyerEmail.toLowerCase()) return null;   // their own purchase
-  const rate = Number(a.rate) || 0.1;
+  const rate = Number(a.rate) || 0.05;
   const base = Math.max(0, Math.round(o.totalCents));
   const amount = Math.round(base * rate);
   const available = new Date(at.getTime() + HOLD_DAYS * 86400 * 1000).toISOString();
@@ -146,7 +146,7 @@ async function lemon(path: string, init: RequestInit = {}) {
 }
 const STORE = () => Deno.env.get("LEMONSQUEEZY_STORE_ID") || "502637";
 
-// Make the affiliate's code at the provider that takes payments now (shop_settings): 10% off every product, from
+// Make the affiliate's code at the provider that takes payments now (shop_settings): 5% off every product, from
 // their start date to their end date. Returns what to keep in affiliates.provider_codes under that provider's name.
 // deno-lint-ignore no-explicit-any
 export async function createProviderCode(db: any, a: { name: string; code: string; starts_on: string; ends_on: string }) {
@@ -154,7 +154,7 @@ export async function createProviderCode(db: any, a: { name: string; code: strin
   return setting?.value === "dodo" ? createDodoCode(a) : createLemonCode(a);
 }
 
-// ---- Dodo Payments: POST /discounts (percent in basis points: 1000 = 10%; no product limit = every product)
+// ---- Dodo Payments: POST /discounts (percent in basis points: 500 = 5%; no product limit = every product)
 const DODO = () => {
   const key = Deno.env.get("DODO_API_KEY") ?? "";
   if (!key) throw new Error("The Dodo key isn't set on the server.");

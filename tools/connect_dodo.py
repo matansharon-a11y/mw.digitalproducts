@@ -7,7 +7,7 @@
 2. The sale's codes (assets/js/lib/sale.js, as Connect Lemon Squeezy makes them), each limited to its products and the
    sale's dates, while the sale hasn't ended: the cart sends them with every Dodo checkout, and Dodo refuses a code it
    doesn't know (26 Nov 2026).
-3. Every active affiliate gets their code at Dodo (10% off every product, their agreement's dates), kept in
+3. Every active affiliate gets their code at Dodo (5% off every product, their agreement's dates), kept in
    affiliates.provider_codes.dodo. A code already made is left.
 Nothing is switched: checkout stays on Lemon Squeezy until the admin's switch (admin_set_checkout_provider) says Dodo.
 Prices are never changed here; to change one, change it in the admin and at Dodo.
@@ -130,9 +130,9 @@ def main():
             say(f"- {a['code']}: **skipped**, no agreement dates.")
             continue
         if not APPLY:
-            say(f"- {a['code']}: would be made (10% off, {a['starts_on']} to {a['ends_on']}).")
+            say(f"- {a['code']}: would be made (5% off, {a['starts_on']} to {a['ends_on']}).")
             continue
-        made = dodo("/discounts", "POST", {"type": "percentage", "amount": 1000, "code": a["code"], "name": f"Affiliate: {a['name']}"[:100],
+        made = dodo("/discounts", "POST", {"type": "percentage", "amount": 500, "code": a["code"], "name": f"Affiliate: {a['name']}"[:100],
                                            "starts_at": f"{a['starts_on']}T00:00:00Z", "expires_at": f"{a['ends_on']}T00:00:00Z"})
         codes = dict(a.get("provider_codes") or {})
         codes["dodo"] = {"provider": "dodo", "id": str((made or {}).get("discount_id")), "test_mode": TEST, "reused": False}

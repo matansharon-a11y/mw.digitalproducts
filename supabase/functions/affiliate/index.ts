@@ -124,7 +124,7 @@ async function invite(req: Request, db: Db, body: Record<string, unknown>, by: s
   const code = cleanCode(body.code) || suggestCode(name);
   if (!name) return fail(req, "Please enter their name.");
   if (!EMAIL_RE.test(email)) return fail(req, "Please enter a valid email.");
-  if (!CODE_RE.test(code)) return fail(req, "Please enter a code: letters and numbers only (for example MWPKELVIN10).");
+  if (!CODE_RE.test(code)) return fail(req, "Please enter a code: letters and numbers only (for example MWPKELVIN5).");
   const { data: open } = await db.from("affiliates").select("id, status").eq("email", email).neq("status", "ended").maybeSingle();
   if (open) return fail(req, open.status === "active" ? "This person is already an affiliate." : "This person already has an invitation. Use “New link” on their row.", 409);
   const { data: taken } = await db.from("affiliates").select("id").eq("code", code).maybeSingle();
