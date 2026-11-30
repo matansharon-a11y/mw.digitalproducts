@@ -1,11 +1,11 @@
 // The November Sale (Jeinna, with Matan's OK, 30 Oct 2026): 15% off everything and 20% off the full set,
-// 1 November 00:00 to 30 November 23:59, Israel time. One place for it: prices.js shows the sale prices on the pages,
+// 1 November 00:00 to 30 November 18:45, Israel time (ended early by Matan, 30 Nov 2026; was 23:59). One place for it: prices.js shows the sale prices on the pages,
 // cart.js in the cart, and every checkout link carries the matching Lemon Squeezy discount code, so checkout charges
 // the same price. The codes are made in Lemon Squeezy (tools/ls_discounts.py, the "Lemon Squeezy" workflow), limited
 // to the same products and dates. The offer box's dates are in tools/brand.py (LAUNCH_START, LAUNCH_END): keep in step.
 export const SALE = {
   start: "2026-11-01T00:00:00+02:00",
-  end: "2026-11-30T23:59:00+02:00",
+  end: "2026-11-30T18:45:00+02:00",
   pct: 15, code: "NOVEMBER15",
   special: { "full-set": { pct: 20, code: "NOVEMBER20" } },
 };

@@ -355,7 +355,7 @@ LANG_GUARD = ('<script>try{if(localStorage.getItem("mwp_lang")==="he"){var d=doc
 # The bundles sell at launch prices until this moment (Israel time). The block shows a live countdown and hides
 # itself when the time is up; after that, change the prices (new migration or the admin) and Lemon Squeezy.
 LAUNCH_START = "2026-11-01T00:00:00+02:00"   # November Sale: 15% off everything, 20% off the full set (Jeinna, with Matan's OK, 30 Oct 2026)
-LAUNCH_END = "2026-11-30T23:59:00+02:00"   # the whole of November (Jeinna, 30 Oct 2026; was 15 November). Same dates as assets/js/lib/sale.js
+LAUNCH_END = "2026-11-30T18:45:00+02:00"   # the whole of November (Jeinna, 30 Oct 2026; was 15 November). Same dates as assets/js/lib/sale.js
 
 # Single Field Guides (Matan, 25 Oct 2026): on sale, $29.99 / ₪89 each (migration 20261025090008). Was off until each guide had its Lemon Squeezy product
 # (checkout link) and Matan's shekel price. True shows them on the Field Guides page, the Compare page and the FAQ
