@@ -17,9 +17,10 @@ try {
   const px = sessionStorage.getItem("mwp_px_checkout");
   if (px && (fromCheckout || wentToCheckout)) {
     sessionStorage.removeItem("mwp_px_checkout");
-    const params = JSON.parse(px);
-    if (window.mwpTrack) window.mwpTrack("Purchase", params);
-    else (window.__mwpq = window.__mwpq || []).push(["Purchase", params]);
+    const { eid, ...params } = JSON.parse(px);
+    const opts = eid ? { eventID: eid } : {};   // the server's Conversions API Purchase uses the same id
+    if (window.mwpTrack) window.mwpTrack("Purchase", params, opts);
+    else (window.__mwpq = window.__mwpq || []).push(["Purchase", params, opts]);
   }
 } catch { /* blocked */ }
 
