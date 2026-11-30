@@ -101,13 +101,13 @@
           nec: "Necessary", always: "Always active", necText: "Keep you signed in, remember your cart, your language, the last prices you saw, and your accessibility and cookie choices. The shop can't work without them.",
           ana: "Analytics", anaText: "Counting visits and seeing how the site is used, to improve it.", ads: "Advertising", adsText: "Advertising and social media pixels, to show you relevant ads elsewhere.",
           today: "Advertising turns on the Meta Pixel (Facebook and Instagram), which helps us measure our ads. It loads only if you allow it. The shop uses no analytics cookies.",
-          lemon: "Payment happens on the checkout of Lemon Squeezy, our payment provider, which has its own cookie notice.", privacy: "Privacy policy", save: "Save my choices", close: "Close", on: "On", off: "Off" },
+          pay: "Payment happens on the checkout of Dodo Payments, our payment provider, which has its own cookie notice.", privacy: "Privacy policy", save: "Save my choices", close: "Close", on: "On", off: "Off" },
     he: { title: "הפרטיות שלכם חשובה לנו", text: "אנחנו משתמשים בעוגיות שהחנות צריכה כדי לעבוד: החיבור לחשבון, העגלה והשפה. את כל השאר אפשר לאשר או לדחות.",
           accept: "קבלת הכול", reject: "דחיית הכול", custom: "התאמה אישית", mTitle: "הגדרות עוגיות", intro: "כאן כל מה שהחנות שומרת בדפדפן שלכם. אפשר לשנות את הבחירה כאן בכל רגע, או למחוק הכול בהגדרות הדפדפן.",
           nec: "הכרחיות", always: "פעילות תמיד", necText: "שומרות את החיבור לחשבון, את העגלה, את השפה, את המחירים האחרונים שראיתם ואת הבחירות שלכם בנגישות ובעוגיות. החנות לא יכולה לעבוד בלעדיהן.",
           ana: "אנליטיקה", anaText: "ספירת ביקורים והבנה של אופן השימוש באתר, כדי לשפר אותו.", ads: "פרסום", adsText: "פיקסלים של פרסום ושל רשתות חברתיות, להצגת פרסומות רלוונטיות במקומות אחרים.",
           today: "עוגיות הפרסום מפעילות את הפיקסל של מטא (פייסבוק ואינסטגרם), שעוזר לנו למדוד את המודעות שלנו. הוא נטען רק אם אישרתם. החנות לא משתמשת בעוגיות אנליטיקה.",
-          lemon: "התשלום מתבצע בקופה של למון סקוויזי, ספקית התשלומים שלנו, ולה הודעת עוגיות משלה.", privacy: "מדיניות הפרטיות", save: "שמירת הבחירות שלי", close: "סגירה", on: "פעיל", off: "כבוי" },
+          pay: "התשלום מתבצע בקופה של דודו פיימנטס, ספקית התשלומים שלנו, ולה הודעת עוגיות משלה.", privacy: "מדיניות הפרטיות", save: "שמירת הבחירות שלי", close: "סגירה", on: "פעיל", off: "כבוי" },
   };
   const CK_CSS = `
 .ck-card{position:fixed;z-index:110;right:88px;bottom:20px;width:min(400px,calc(100vw - 112px));padding:20px 20px 18px;border-radius:18px;border:1px solid rgba(244,175,86,.3);background:#16130F;color:#FEFBF1;font:400 14.5px/1.55 "Google Sans","Heebo",sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s ease}
@@ -209,7 +209,7 @@ html.nav-scrolled .nav{background:rgba(10,9,8,.95)!important}
 <p class="ck-intro">${t.intro}</p>
 ${cat(t.nec, `<span class="ck-tag on">${t.always}</span>`, t.necText)}${cat(t.ana, sw("analytics", !!consent?.analytics, t.ana), t.anaText)}${cat(t.ads, sw("ads", !!consent?.ads, t.ads), t.adsText)}
 <p class="ck-today">${t.today}</p>
-<p class="ck-lemon">${t.lemon}</p>
+<p class="ck-lemon">${t.pay}</p>
 <div class="ck-foot"><a href="/legal/#privacy">${t.privacy}</a><div class="ck-btns"><button type="button" class="ck-btn line" data-ck-reject>${t.reject}</button><button type="button" class="ck-btn line" data-ck-save>${t.save}</button><button type="button" class="ck-btn gold" data-ck-accept>${t.accept}</button></div></div></div>`;
       document.body.append(box);
       box.querySelector("[data-ck-sw]").focus({ preventScroll: true });
