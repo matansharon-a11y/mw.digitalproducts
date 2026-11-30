@@ -137,9 +137,18 @@ async function refreshCart() {
 
 
 // Meta Pixel events (nav.js sends them only with Advertising consent; queued until nav.js is ready)
-function track(event, params) {
-  if (window.mwpTrack) window.mwpTrack(event, params);
-  else (window.__mwpq = window.__mwpq || []).push([event, params]);
+function track(event, params, opts) {
+  if (window.mwpTrack) window.mwpTrack(event, params, opts);
+  else (window.__mwpq = window.__mwpq || []).push([event, params, opts]);
+}
+// With Advertising consent only: the purchase's event id (the thank-you page's Purchase and the server's share it, so
+// Meta counts it once) and Meta's own browser ids, sent with the checkout for the Conversions API (checkout function)
+function pxCheckout() {
+  if (!(window.MWP_CONSENT && window.MWP_CONSENT.ads)) return {};
+  const ck = (n) => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "";
+  let eid = "";
+  try { eid = JSON.parse(sessionStorage.getItem("mwp_px_checkout") || "{}").eid || ""; } catch { /* blocked */ }
+  return { ads: "1", eid, fbp: decodeURIComponent(ck("_fbp")), fbc: decodeURIComponent(ck("_fbc")) };
 }
 export function addToCart(p) {
   track("AddToCart", { content_ids: [p.slug], content_type: "product", ...(p.price_cents != null ? { value: p.price_cents / 100, currency: p.currency || "USD" } : {}) });
@@ -415,7 +424,7 @@ async function dodoCheckout(api, prof) {
   try { sessionStorage.setItem("mwp_checkout_at", String(Date.now())); } catch { /* blocked */ }   // My downloads waits for what's new
   try {
     const made = await api.createCheckout({ slugs: list.map((i) => i.slug), discount_codes: codes, source: utm || "",
-      ref: refCode(), vat: isIsraeli() ? "il" : "", lang: he() ? "he" : "en", provider: "dodo" });
+      ref: refCode(), vat: isIsraeli() ? "il" : "", lang: he() ? "he" : "en", provider: "dodo", ...pxCheckout() });
     const u = new URL(made?.url || "");
     if (u.protocol === "https:" && /(^|\.)dodopayments\.com$/.test(u.hostname)) { location.href = u.toString(); return; }
   } catch { /* below */ }
@@ -440,7 +449,8 @@ async function goToCheckout(link) {
     const px = { content_ids: list.map((i) => i.slug), content_type: "product", num_items: list.length,
       ...(priced.length ? { value: Math.round(priced.reduce((a, i) => a + i.price_cents, 0)) / 100, currency: priced[0].currency || "USD" } : {}) };
     track("InitiateCheckout", px);
-    try { sessionStorage.setItem("mwp_px_checkout", JSON.stringify(px)); } catch { /* blocked */ }
+    const eid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "");
+    try { sessionStorage.setItem("mwp_px_checkout", JSON.stringify({ ...px, eid })); } catch { /* blocked */ }
   }
   if (isDodo()) { await dodoCheckout(api, prof); return; }
   // Checkout uses the account's email, and carries the account's id: the purchase lands in this account even if

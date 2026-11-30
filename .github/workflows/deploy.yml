@@ -144,12 +144,14 @@ jobs:
           DODO_API_KEY_TEST: ${{ secrets.DODO_API_KEY_TEST }}
           DODO_WEBHOOK_SECRET: ${{ secrets.DODO_WEBHOOK_SECRET }}
           DODO_WEBHOOK_SECRET_TEST: ${{ secrets.DODO_WEBHOOK_SECRET_TEST }}
+          # Meta Conversions API (30 Nov 2026): the server-side Purchase (_shared/metacapi.ts)
+          META_CAPI_TOKEN: ${{ secrets.META_CAPI_TOKEN }}
         run: |
           args=()
           for name in SITE_URL DOWNLOAD_DAILY_LIMIT CHECKOUT_WEBHOOK_SECRET MAKE_SHARED_SECRET IP_HASH_SALT \
                       MAKE_ORDER_WEBHOOK MAKE_SUPPORT_WEBHOOK MAKE_SUBSCRIBE_WEBHOOK MAKE_WEBHOOK_URL \
                       PERSONALIZE_TOKEN PERSONALIZE_REPO LEMONSQUEEZY_API_KEY LEMONSQUEEZY_STORE_ID \
-                      DODO_API_KEY DODO_API_KEY_TEST DODO_WEBHOOK_SECRET DODO_WEBHOOK_SECRET_TEST; do
+                      DODO_API_KEY DODO_API_KEY_TEST DODO_WEBHOOK_SECRET DODO_WEBHOOK_SECRET_TEST META_CAPI_TOKEN; do
             value="${!name}"
             if [ -n "$value" ]; then args+=("$name=$value"); continue; fi
             case "$name" in
@@ -157,6 +159,8 @@ jobs:
               MAKE_ORDER_WEBHOOK|MAKE_SUPPORT_WEBHOOK|MAKE_SUBSCRIBE_WEBHOOK) ;;
               # Optional until the move to Dodo Payments
               DODO_API_KEY|DODO_API_KEY_TEST|DODO_WEBHOOK_SECRET|DODO_WEBHOOK_SECRET_TEST) ;;
+              # Optional: without it the server-side Purchase to Meta is skipped (the browser pixel still sends it)
+              META_CAPI_TOKEN) ;;
               # Without these, nothing reaches Make.com, so nothing reaches monday.com.
               MAKE_WEBHOOK_URL|MAKE_SHARED_SECRET)
                 echo "::warning title=monday.com sync::$name is not set, so shop events won't reach Make.com and monday.com. Add it under Settings > Secrets and variables > Actions." ;;

@@ -55,6 +55,7 @@ Deno.serve(async (req) => {
   if (source) custom.source = source;
   if (vat) custom.vat = vat;
   if (ref) custom.ref = ref;
+  Object.assign(custom, pxMeta(body));
   const payload = {
     data: {
       type: "checkouts",
@@ -93,6 +94,16 @@ Deno.serve(async (req) => {
 // The whole cart is one payment (product_cart, up to 20), the codes stack (discount_codes: the sale's and an
 // affiliate's together, as Matan decided), and the page is in the site's language (force_language "he" / "en").
 // On failure this answers 424: the cart then says checkout isn't available, and never falls back to a Lemon Squeezy link.
+// Meta Pixel (30 Nov 2026): the buyer's Advertising consent, the purchase's event id and Meta's browser ids go along
+// with the order, so the payment webhook can send the same Purchase to Meta's Conversions API (_shared/metacapi.ts).
+function pxMeta(body: Record<string, unknown>): Record<string, string> {
+  if (body.ads !== "1") return {};
+  const out: Record<string, string> = { ads: "1" };
+  const eid = String(body.eid ?? ""); if (/^[\w-]{8,64}$/.test(eid)) out.eid = eid;
+  for (const k of ["fbp", "fbc"]) { const v = String(body[k] ?? ""); if (/^fb\.\d\.\d+\.[\w.-]{1,200}$/.test(v)) out[k] = v; }
+  return out;
+}
+
 async function dodoCheckout(req: Request, db: ReturnType<typeof admin>, body: Record<string, unknown>, o: {
   source: string; vat: string; ref: string; user: { id: string; email?: string; user_metadata?: Record<string, unknown> };
 }) {
@@ -114,6 +125,7 @@ async function dodoCheckout(req: Request, db: ReturnType<typeof admin>, body: Re
   if (o.vat) metadata.vat = o.vat;
   if (o.ref) metadata.ref = o.ref;
   if (codes.length) metadata.codes = codes.join(",");
+  Object.assign(metadata, pxMeta(body));
   const site = (Deno.env.get("SITE_URL") || "https://shop.mw.photography").replace(/\/$/, "");
   const lang = body.lang === "he" ? "he" : "en";
   const payload = {

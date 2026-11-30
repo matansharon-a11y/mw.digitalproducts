@@ -7,6 +7,7 @@
 // ============================================================================
 import { recordAffiliateSale, voidAffiliateSale } from "./affiliates.ts";
 import { admin, notifyMake, plain, requestPersonalCopies } from "./http.ts";
+import { sendCapiPurchase } from "./metacapi.ts";
 
 type Db = ReturnType<typeof admin>;
 const ALLOW_TEST_ORDERS = Deno.env.get("ALLOW_TEST_ORDERS") === "true";
@@ -190,6 +191,10 @@ export async function fulfillPaid(db: Db, o: PaidOrder): Promise<void> {
     repeat_customer: (count ?? 1) > 1,
     downloads_url: `${Deno.env.get("SITE_URL")}/account/?email=${encodeURIComponent(email)}`,
   });
+
+  // Meta Conversions API Purchase (only with the buyer's Advertising consent; see _shared/metacapi.ts)
+  await sendCapiPurchase({ orderId: o.providerOrderId, email, country: o.country, totalCents: o.totalCents,
+    currency: o.currency, createdAt: o.createdAt, slugs: found.map((p) => p.slug), testMode: o.testMode, custom: o.custom });
 }
 
 // A full refund revokes access (and the affiliate's sale); a partial refund (a goodwill partial credit) keeps it.
