@@ -87,7 +87,17 @@ jobs:
         env:
           PERSONALIZE_TOKEN: ${{ secrets.PERSONALIZE_TOKEN }}
           LEMONSQUEEZY_API_KEY: ${{ secrets.LEMONSQUEEZY_API_KEY }}
+          META_CAPI_TOKEN: ${{ secrets.META_CAPI_TOKEN }}
         run: |
+          if [ -n "$META_CAPI_TOKEN" ]; then
+            # a test event (test_event_code: shows only under Events Manager > Test events, never counted)
+            now=$(date +%s)
+            code=$(curl -s -o /tmp/m -w "%{http_code}" -X POST "https://graph.facebook.com/v21.0/1506012024515040/events" \
+              --data-urlencode "access_token=$META_CAPI_TOKEN" --data-urlencode "test_event_code=DEPLOYCHECK" \
+              --data-urlencode "data=[{\"event_name\":\"PageView\",\"event_time\":$now,\"action_source\":\"website\",\"event_source_url\":\"https://shop.mw.photography/\",\"user_data\":{\"external_id\":[\"deploy-check\"]}}]")
+            echo "META_CAPI_TOKEN: HTTP $code, events received: $(jq -r '.events_received // "-"' /tmp/m 2>/dev/null)"
+            [ "$code" = 200 ] || echo "::warning title=META_CAPI_TOKEN::Meta refused the Conversions API token (HTTP $code): server-side purchases aren't reaching Meta. Make a new one in Events Manager and update the secret."
+          fi
           if [ -n "$PERSONALIZE_TOKEN" ]; then
             code=$(curl -s -D /tmp/h -o /tmp/r -w "%{http_code}" -H "Authorization: Bearer $PERSONALIZE_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY")
             push=$(jq -r '.permissions.push // false' /tmp/r 2>/dev/null)
