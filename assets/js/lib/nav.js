@@ -91,22 +91,22 @@
   // Footer year, and the cookie notice (Jeinna, 31 Oct 2026; laid out like the one on mw-phototours.com, in the shop's
   // colours). First visit: a card with Accept all / Reject all / Customize. The settings window has Necessary (always
   // on) and real switches for Analytics and Advertising. The choice is kept per category (mwp_cookie_consent:
-  // {analytics, ads, date}) and given to the page as window.MWP_CONSENT plus a "mwp:consent" event. The shop uses no
-  // analytics or advertising cookies today, and the window says so; anything added later must load only when its
-  // category is on (check MWP_CONSENT, and listen for the event).
+  // {analytics, ads, date}) and given to the page as window.MWP_CONSENT plus a "mwp:consent" event. Advertising turns on
+  // the Meta Pixel (below, since 30 Nov 2026); the shop uses no analytics cookies. Anything added later must load only
+  // when its category is on (check MWP_CONSENT, and listen for the event).
   const CK_KEY = "mwp_cookie_consent";
   const CK = {
     en: { title: "We value your privacy", text: "We use the cookies the shop needs to work: keeping you signed in, your cart and your language. You can accept or reject all others.",
           accept: "Accept all", reject: "Reject all", custom: "Customize", mTitle: "Cookie settings", intro: "This is everything the shop keeps in your browser. You can change your choice here at any time, or delete it all in your browser's settings.",
           nec: "Necessary", always: "Always active", necText: "Keep you signed in, remember your cart, your language, the last prices you saw, and your accessibility and cookie choices. The shop can't work without them.",
           ana: "Analytics", anaText: "Counting visits and seeing how the site is used, to improve it.", ads: "Advertising", adsText: "Advertising and social media pixels, to show you relevant ads elsewhere.",
-          today: "The shop doesn't use analytics or advertising cookies today. Your choice is saved and applies if we ever add them.",
+          today: "Advertising turns on the Meta Pixel (Facebook and Instagram), which helps us measure our ads. It loads only if you allow it. The shop uses no analytics cookies.",
           lemon: "Payment happens on the checkout of Lemon Squeezy, our payment provider, which has its own cookie notice.", privacy: "Privacy policy", save: "Save my choices", close: "Close", on: "On", off: "Off" },
     he: { title: "הפרטיות שלכם חשובה לנו", text: "אנחנו משתמשים בעוגיות שהחנות צריכה כדי לעבוד: החיבור לחשבון, העגלה והשפה. את כל השאר אפשר לאשר או לדחות.",
           accept: "קבלת הכול", reject: "דחיית הכול", custom: "התאמה אישית", mTitle: "הגדרות עוגיות", intro: "כאן כל מה שהחנות שומרת בדפדפן שלכם. אפשר לשנות את הבחירה כאן בכל רגע, או למחוק הכול בהגדרות הדפדפן.",
           nec: "הכרחיות", always: "פעילות תמיד", necText: "שומרות את החיבור לחשבון, את העגלה, את השפה, את המחירים האחרונים שראיתם ואת הבחירות שלכם בנגישות ובעוגיות. החנות לא יכולה לעבוד בלעדיהן.",
           ana: "אנליטיקה", anaText: "ספירת ביקורים והבנה של אופן השימוש באתר, כדי לשפר אותו.", ads: "פרסום", adsText: "פיקסלים של פרסום ושל רשתות חברתיות, להצגת פרסומות רלוונטיות במקומות אחרים.",
-          today: "החנות לא משתמשת היום בעוגיות אנליטיקה או פרסום. הבחירה שלכם נשמרת ותחול אם נוסיף אותן בעתיד.",
+          today: "עוגיות הפרסום מפעילות את הפיקסל של מטא (פייסבוק ואינסטגרם), שעוזר לנו למדוד את המודעות שלנו. הוא נטען רק אם אישרתם. החנות לא משתמשת בעוגיות אנליטיקה.",
           lemon: "התשלום מתבצע בקופה של למון סקוויזי, ספקית התשלומים שלנו, ולה הודעת עוגיות משלה.", privacy: "מדיניות הפרטיות", save: "שמירת הבחירות שלי", close: "סגירה", on: "פעיל", off: "כבוי" },
   };
   const CK_CSS = `
@@ -238,6 +238,39 @@ ${cat(t.nec, `<span class="ck-tag on">${t.always}</span>`, t.necText)}${cat(t.an
     if (!consent && !/^\/admin/.test(location.pathname)) setTimeout(showCard, 600);
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", footer) : footer();
+  // Meta Pixel (Matan, 30 Nov 2026: Meta ads for the shop). Loads only when the visitor allowed Advertising cookies
+  // (MWP_CONSENT.ads), never on the admin. Events: PageView on every page, ViewContent on the product pages,
+  // AddToCart (cart.js), InitiateCheckout (cart.js) and Purchase (thank-you.js). Pages call window.mwpTrack(event,
+  // params); calls made before this file runs wait in window.__mwpq. Without consent, nothing is sent or kept.
+  const PIXEL_ID = "1506012024515040";
+  const VIEW = { "/presets": ["mwp-lightroom-plugin", "mwp-presets"], "/panel": ["mwp-panel"], "/field-guides": ["mwp-field-guides"] };
+  let pxOn = false;
+  const allowed = () => !!(window.MWP_CONSENT && window.MWP_CONSENT.ads) && !/^\/admin/.test(location.pathname);
+  function pixelStart() {
+    if (pxOn || !allowed()) return;
+    pxOn = true;
+    /* Meta's standard base code */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+    s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("init", PIXEL_ID);
+    window.fbq("track", "PageView");
+    const path = location.pathname.replace(/\/(he\/?|he\.html|index\.html)?$/, "").replace(/\/$/, "");
+    const ids = VIEW[path];
+    if (ids) window.fbq("track", "ViewContent", { content_ids: ids, content_type: "product" });
+    (window.__mwpq || []).splice(0).forEach((a) => window.fbq("track", a[0], a[1] || {}));
+  }
+  window.mwpTrack = function (event, params) {
+    if (!allowed()) return;
+    if (pxOn && window.fbq) window.fbq("track", event, params || {});
+    else (window.__mwpq = window.__mwpq || []).push([event, params]);
+  };
+  document.addEventListener("mwp:consent", (e) => {
+    if (e.detail && e.detail.ads) pixelStart();
+    else if (pxOn && window.fbq) window.fbq("consent", "revoke");   // turned off: Meta stops sending from this page
+  });
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", pixelStart) : pixelStart();
+
 
   let tries = 0;
   (function poll() { if (!watch() && tries++ < 40) setTimeout(poll, 150); })();

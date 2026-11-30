@@ -12,6 +12,15 @@ try {
   const fromCheckout = /(^|\.)(lemonsqueezy|dodopayments)\.com$/.test(from) || from === "checkout.mw.photography";
   const wentToCheckout = Date.now() - Number(sessionStorage.getItem("mwp_checkout_at") || 0) < 2 * 3600 * 1000;
   if (fromCheckout || wentToCheckout) sessionStorage.setItem("mwp_just_bought", String(Date.now()));
+  // Meta Pixel Purchase, once per checkout, with what was in the cart (cart.js keeps it in mwp_px_checkout); nav.js
+  // sends it only with Advertising consent
+  const px = sessionStorage.getItem("mwp_px_checkout");
+  if (px && (fromCheckout || wentToCheckout)) {
+    sessionStorage.removeItem("mwp_px_checkout");
+    const params = JSON.parse(px);
+    if (window.mwpTrack) window.mwpTrack("Purchase", params);
+    else (window.__mwpq = window.__mwpq || []).push(["Purchase", params]);
+  }
 } catch { /* blocked */ }
 
 const email = new URLSearchParams(location.search).get("email");

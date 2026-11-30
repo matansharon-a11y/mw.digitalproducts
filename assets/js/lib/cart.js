@@ -136,7 +136,13 @@ async function refreshCart() {
 }
 
 
+// Meta Pixel events (nav.js sends them only with Advertising consent; queued until nav.js is ready)
+function track(event, params) {
+  if (window.mwpTrack) window.mwpTrack(event, params);
+  else (window.__mwpq = window.__mwpq || []).push([event, params]);
+}
 export function addToCart(p) {
+  track("AddToCart", { content_ids: [p.slug], content_type: "product", ...(p.price_cents != null ? { value: p.price_cents / 100, currency: p.currency || "USD" } : {}) });
   const list = items().filter((i) => i.slug !== p.slug);
   list.push({ slug: p.slug, name: p.name, price_cents: p.price_cents ?? null, currency: p.currency || "USD", price_ils_cents: p.price_ils_cents ?? null, checkout_url: p.checkout_url || null, image: p.image || null });
   save(list);
@@ -426,6 +432,15 @@ async function goToCheckout(link) {
     if (!document.documentElement.classList.contains("cart-open")) openCart();
     nameStep(link, prof);
     return;
+  }
+  {
+    // InitiateCheckout now; the thank-you page sends Purchase with the same value (mwp_px_checkout)
+    const list = items().filter((i) => i.slug);
+    const priced = list.filter((i) => i.price_cents != null);
+    const px = { content_ids: list.map((i) => i.slug), content_type: "product", num_items: list.length,
+      ...(priced.length ? { value: Math.round(priced.reduce((a, i) => a + i.price_cents, 0)) / 100, currency: priced[0].currency || "USD" } : {}) };
+    track("InitiateCheckout", px);
+    try { sessionStorage.setItem("mwp_px_checkout", JSON.stringify(px)); } catch { /* blocked */ }
   }
   if (isDodo()) { await dodoCheckout(api, prof); return; }
   // Checkout uses the account's email, and carries the account's id: the purchase lands in this account even if
