@@ -10,7 +10,7 @@ each guide version's pages once, privately (guide-pages bucket), for the guide-v
 
 Needs SUPABASE_URL and SUPABASE_SERVICE_KEY in the environment. Prints counts only, never emails.
 """
-import os, sys, tempfile, time
+import os, shutil, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import requests
@@ -113,8 +113,8 @@ def personal_copies():
         if lang == "wait":   # a Field Guides buyer who hasn't chosen English or Hebrew yet
             continue
         want = f"{pf['version']}:{lang}" if lang else pf["version"]
-        if products[e["product_id"]].get("category") == "guide":   # the large watermark (14 Nov 2026): every guide copy is remade once
-            want += ":wm"
+        if products[e["product_id"]].get("category") == "guide":   # clean PDFs, no marks at all (1 Dec 2026; was ":wm", the watermark of 14 Nov)
+            want += ":clean"
         if mine.get("version") != want and e.get("customers", {}).get("email"):
             todo.append((e, pf, mine.get("path"), lang, want))
     print(f"{len(ents)} entitlements, {len(todo)} personal copies to make", flush=True)
@@ -137,8 +137,12 @@ def personal_copies():
                     src = bases[key]
                 out = os.path.join(tmp, "out.zip")
                 c = e["customers"]
-                personalize(src, out, (c.get("name") or "").strip(), c["email"].strip(), licence_id(e["id"]),
-                            big_mark=products[e["product_id"]].get("category") == "guide")
+                if products[e["product_id"]].get("category") == "guide":
+                    # Field Guides: the original PDFs, no watermark and no name line (Matan, 1 Dec 2026); a single guide or
+                    # the sample is still cut to its own PDFs above
+                    shutil.copy(src, out)
+                else:
+                    personalize(src, out, (c.get("name") or "").strip(), c["email"].strip(), licence_id(e["id"]))
                 stem, ext = os.path.splitext(os.path.basename(pf["path"]))
                 if guide:   # a single guide's copy is named after it, not after the set it was cut from
                     stem = f"MWP-Field-Guide-{guide.capitalize()}"
