@@ -164,10 +164,9 @@ def personal_copies():
 def one_lang(product, ent):
     """For Field Guides: 'en' or 'he' (one language), None (the full set, bought before the choice
     existed) or 'wait' (not chosen yet). Other products: None."""
-    if product.get("category") != "guide":
-        return None
-    lang = ent.get("guide_lang")
-    return lang if lang in ("en", "he") else (None if lang == "both" else "wait")
+    # Field Guides always come in both English and Hebrew (Jeinna, 1 Dec 2026): every copy is the full pack (a single
+    # guide: that guide in both languages). guide_lang is kept only as the buyer's language for emails.
+    return None
 
 
 # The four guides, told apart by their title (or file name), in the reader's order: the first that matches wins,

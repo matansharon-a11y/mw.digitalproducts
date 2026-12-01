@@ -88,11 +88,11 @@ function libraryHTML(items, extras = { files: [], videos: [] }) {
       <div>
         <p class="tg">${esc(tag || "")}</p>
         <h3 class="nm" data-no-i18n>${esc(p.name)}${p.name_emphasis ? ` <span class="grad">${esc(p.name_emphasis)}</span>` : ""}</h3>
-        <div class="chips"><span>Version ${esc(p.version)}</span>${count ? `<span>${esc(count)}</span>` : ""}<span>Added ${shortDate(granted_at)}</span>${LANGS[lang] ? `<span>${LANGS[lang]}</span>` : ""}</div>
+        <div class="chips"><span>Version ${esc(p.version)}</span>${count ? `<span>${esc(count)}</span>` : ""}<span>Added ${shortDate(granted_at)}</span>${p.category === "guide" ? `<span>English + Hebrew</span>` : LANGS[lang] ? `<span>${LANGS[lang]}</span>` : ""}</div>
       </div>
       ${viewOnly || onlineOnly
         ? `<a class="dl" href="/read/">${READ_ICON}<span>Read online</span></a>`
-        : p.category === "guide" && !lang
+        : false   // Field Guides: both languages in one download since 1 Dec 2026, no language to choose
         ? `<div class="lang-pick"><p class="meta">Choose your language. Your copy comes in that language.</p>
             <div class="lang-btns"><button class="dl" type="button" data-download="${esc(p.slug)}" data-guide-lang="en">${DL_ICON}<span>English</span></button>
             <button class="dl" type="button" data-download="${esc(p.slug)}" data-guide-lang="he">${DL_ICON}<span>Hebrew</span></button></div></div>`

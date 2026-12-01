@@ -47,16 +47,10 @@ Deno.serve(async (req) => {
   if (ent.online_only) return fail(req, "The Field Guides are read online. Open them with Read online in My downloads.", 403);
   if (ent.view_only) return fail(req, "In the Ambassador Program the Field Guides are read online. Open them with Read online in My downloads.", 403);
 
-  // Field Guides come in one language, chosen once in My downloads ('both' = bought before the choice existed).
-  let guideLang: string | null = ent.guide_lang ?? null;
-  if (product.category === "guide" && !guideLang) {
-    if (lang !== "en" && lang !== "he") {
-      return json(req, { choose_lang: true, message: "Choose the language of your Field Guides: English or Hebrew." });
-    }
-    await db.from("entitlements").update({ guide_lang: lang }).eq("id", ent.id).is("guide_lang", null);
-    const { data: again } = await db.from("entitlements").select("guide_lang").eq("id", ent.id).maybeSingle();
-    guideLang = again?.guide_lang ?? lang;
-  }
+  // Field Guides always come in both English and Hebrew (Jeinna, 1 Dec 2026; before, one language chosen once).
+  // entitlements.guide_lang stays as the buyer's language for emails; the copy no longer depends on it.
+  const guideLang: string | null = product.category === "guide" ? "both" : null;
+  void lang;
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await db.from("downloads").select("id", { count: "exact", head: true })

@@ -35,6 +35,7 @@ const HE = {
   "Pay on Lemon Squeezy's secure page, by card or PayPal.": "משלמים בעמוד המאובטח של למון סקוויזי, בכרטיס אשראי או בפייפאל.",
   "Download straight away in My downloads.": "מורידים מיד ב\"הורדות שלי\".",
   "About Lemon Squeezy": "על למון סקוויזי",
+  "English + Hebrew": "אנגלית + עברית",
   // Dodo Payments (switch day; texts approved by Matan)
   "Our service providers: Supabase (database, sign-in and file storage), Dodo Payments (checkout; Lemon Squeezy for orders before the switch date), Resend (account emails), Mailchimp (newsletters), Make.com and monday.com (order and support handling). To see, correct or delete your data, write to support.": "נותני השירות שלנו: Supabase (מסד נתונים, התחברות ואחסון קבצים), דודו פיימנטס (תשלום; למון סקוויזי להזמנות שלפני מועד המעבר), Resend (מיילים של החשבון), Mailchimp (ניוזלטר), Make.com ו-monday.com (טיפול בהזמנות ובפניות). כדי לראות, לתקן או למחוק את המידע שלכם, כתבו לתמיכה.",
   "Card, Apple Pay or Google Pay, on the encrypted checkout of Dodo Payments.": "כרטיס אשראי, אפל פיי או גוגל פיי, בעמוד התשלום המוצפן של דודו פיימנטס.",
