@@ -1275,14 +1275,17 @@ const NAMES = [
   ["Make.com", "מייק"],
   ["monday.com", "מאנדיי"],
   ["Resend", "ריסנד"],
-].map(([en, he]) => [new RegExp("(?<![A-Za-z0-9@._/])" + en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z0-9])", "g"), he]);
+// No lookbehind (?<! … ): Safari before 16.4 can't parse it, and the whole Hebrew site failed there (1 Dec 2026).
+// The character before the name is captured instead ("(^|[^…])") and put back in the replacement.
+].map(([en, he]) => [new RegExp("(^|[^A-Za-z0-9@._/])" + en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z0-9])", "g"), he]);
 // "ל-Lightroom" → "ללייטרום": a one-letter Hebrew prefix joins the now-Hebrew word.
-const PREFIX = /(?<![\u05D0-\u05EA])(ו?[בלכמשה]|ו)[-־](?=[\u05D0-\u05EA])/g;
+const PREFIX = /(^|[^\u05D0-\u05EA])(ו?[בלכמשה]|ו)[-־](?=[\u05D0-\u05EA])/g;
 function names(text) {
   let out = text;
-  for (const [re, he] of NAMES) out = out.replace(re, he);
+  // twice: a capture eats the character before a name, so two names one character apart need a second pass
+  for (const [re, he] of NAMES) out = out.replace(re, (m, pre) => pre + he).replace(re, (m, pre) => pre + he);
   if (out === text) return text;
-  return out.replace(PREFIX, (m, p, i, all) => p + (p.endsWith("ו") && all[i + m.length] === "ו" ? "־" : ""));
+  return out.replace(PREFIX, (m, pre, p, i, all) => pre + p + (p.endsWith("ו") && all[i + m.length] === "ו" ? "־" : ""));
 }
 
 const ATTRS = ["placeholder", "aria-label", "title", "alt"];
