@@ -23,6 +23,6 @@ print(f"## Downloadable Field Guides ({len(ents)})")
 for e in ents:
     pf = e.get("personal_files")
     pf = (pf[0] if isinstance(pf, list) and pf else pf) or {}
-    dl = get(f"downloads?select=created_at&entitlement_id=eq.{e['id']}&order=granted_at.desc")
+    dl = get(f"downloads?select=created_at&entitlement_id=eq.{e['id']}&order=created_at.desc")
     print(f"- {e["granted_at"][:10]} · {mask((e.get('customers') or {}).get('email'))} · {guides[e['product_id']]} · lang {e.get('guide_lang') or '-'}"
           f" · copy {pf.get('version') or 'none'} · downloads {len(dl)}{' (last ' + dl[0]['created_at'][:16] + ')' if dl else ''}")
