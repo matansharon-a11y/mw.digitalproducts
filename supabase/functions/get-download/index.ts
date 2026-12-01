@@ -75,7 +75,10 @@ Deno.serve(async (req) => {
   if (PERSONAL.includes(product.category) && !fileKey) {
     const { data: mine } = await db.from("personal_files").select("path, version").eq("entitlement_id", ent.id).maybeSingle();
     // a one-language copy carries its language in the version, so it's made again if the choice changes
-    const want = guideLang === "en" || guideLang === "he" ? `${file.version}:${guideLang}` : file.version;
+    let want = guideLang === "en" || guideLang === "he" ? `${file.version}:${guideLang}` : file.version;
+    // guide copies carry the large watermark (14 Nov 2026) and the worker marks them ":wm" (tools/personalize/worker.py);
+    // without this the copy never matched and Field Guides buyers waited on "preparing" forever (fixed 1 Dec 2026)
+    if (product.category === "guide") want += ":wm";
     if (!mine || mine.version !== want) {
       await requestPersonalCopies();
       return json(req, { preparing: true, message: "We're making your personal copy. It's usually ready in a few minutes; this page will start the download when it is." }, 202);
