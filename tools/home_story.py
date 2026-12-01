@@ -14,7 +14,7 @@ CHAPTERS = [
          title="Know what to aim for, before you press the shutter",
          body=["137 one-page lessons on composition, colour, light and planning, for beginners and experienced photographers alike. Each one is a real photo from the field, with a drawing that shows why it works.",
                "Every guide ends with drills, a checklist and a cheat sheet for your next shoot."],
-         points=["4 PDF guides, 137 lessons", "Composition, colour, light and planning", "English or Hebrew"],
+         points=["4 PDF guides, 137 lessons", "Composition, colour, light and planning", "English and Hebrew"],
          cta="See the Field Guides", box="0cf44582c4078749d18156eec10c90d3.jpg", gk="FIELD GUIDES · PDF", sub="4 guides · 229 pages"),
     dict(step="Sort", step_he="מיון", tag="Lightroom Classic plugin", name="Lightroom Classic Plugin", slug="mwp-presets", dev="mac win", href="presets/#plugin",
          img="86b95f1970bb30f72735d73708d9c095.jpg", pos="80% 45%", alt="A photographer behind a long lens in the mountains, photographed by Matan Wild",
