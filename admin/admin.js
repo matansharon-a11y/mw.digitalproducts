@@ -1908,10 +1908,18 @@ async function loadMorning() {
   $("#payout-docs").innerHTML = payouts.length ? `<table class="table"><thead><tr><th>Payout</th><th class="num">Buyers in Israel<br><span class="meta">VAT included</span></th><th class="num">VAT 18%</th><th class="num">Buyers abroad<br><span class="meta">0%</span></th><th class="num">Total</th><th>Document</th></tr></thead><tbody>${payouts.map((d) => {
     const m = d.summary || {};
     const note = (m.unmatched || []).length ? `<div class="meta">${m.unmatched.length} line${m.unmatched.length === 1 ? "" : "s"} not in the shop (checked with Lemon Squeezy)</div>` : "";
+    // in shekels at what the bank received (2 Dec 2026): the invoice's own figures, and a button to set or change it
+    const shk = (a) => `₪${(a / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const ilsNote = m.received_ils_agorot
+      ? `<div class="meta"><b>In shekels:</b> ${shk(m.received_ils_agorot)} received (rate ${Number(m.rate).toFixed(4)}). Israel ${shk(m.il_ils)}, VAT ${shk(m.vat_ils)}, abroad ${shk(m.abroad_ils)}.</div>`
+      : "";
+    const ilsBtn = d.status !== "issued" && d.status !== "sending" && d.status !== "waiting"
+      ? `<button class="btn btn--sm btn--ghost" type="button" data-mreceived="${d.id}">${m.received_ils_agorot ? "Change ₪ received" : "₪ received in the bank"}</button>`
+      : "";
     return `<tr><td>${esc(d.payout_date ? new Date(d.payout_date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "")}<div class="meta">${m.lines ?? ""} lines</div></td>
       <td class="num">${m.total_cents != null ? usd(m.il_cents) : ""}</td><td class="num">${m.total_cents != null ? usd(m.vat_cents) : ""}</td>
       <td class="num">${m.total_cents != null ? usd(m.abroad_cents) : ""}</td><td class="num"><b>${m.total_cents != null ? usd(m.total_cents) : ""}</b></td>
-      <td><div class="mcell"><span class="dchip dchip--${d.status === "issued" ? "ok" : d.status === "failed" ? "bad" : d.status === "preview" ? "warn" : "muted"}">${esc(MSTATUS[d.status] || d.status)}</span>${previewOrPdf(d)}${sendBtns(d)}</div>${d.status === "failed" ? `<div class="meta mfail__why">${esc(d.error || "")}</div>` : ""}${note}</td></tr>`;
+      <td><div class="mcell"><span class="dchip dchip--${d.status === "issued" ? "ok" : d.status === "failed" ? "bad" : d.status === "preview" ? "warn" : "muted"}">${esc(MSTATUS[d.status] || d.status)}</span>${previewOrPdf(d)}${sendBtns(d)}${ilsBtn}</div>${d.status === "failed" ? `<div class="meta mfail__why">${esc(d.error || "")}</div>` : ""}${ilsNote}${note}</td></tr>`;
   }).join("")}</tbody></table>` : `<p class="meta">No payout invoices yet. Upload your first payout's CSV above.</p>`;
   // earlier per-buyer documents, with their credit notes
   const byOrder = new Map();
@@ -1933,6 +1941,25 @@ async function loadMorning() {
     <td>${cell(g.docs.work_order)}</td>
     <td>${creditCell(g)}</td></tr>`).join("")}</tbody></table>` : `<p class="meta">None.</p>`;
 }
+// The shekels the bank received for a payout: the invoice is made again in ILS at exactly that amount (empty = dollars)
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-mreceived]");
+  if (!b) return;
+  const d = morningRows.find((x) => x.id === b.dataset.mreceived);
+  const now = d?.summary?.received_ils_agorot ? (d.summary.received_ils_agorot / 100).toFixed(2) : "";
+  const v = prompt(`How many shekels did the bank receive for this payout (${usd(d?.summary?.total_cents)})?\nLeave empty to go back to dollars.`, now);
+  if (v === null) return;
+  const clean = v.replace(/[₪,\s]/g, "");
+  if (clean && !/^\d+(\.\d{1,2})?$/.test(clean)) return toast("Enter the amount in shekels, for example 3075.96", { type: "error" });
+  setBusy(b, true, "Asking…");
+  const r = await supabase.rpc("morning_payout_received", { p_id: b.dataset.mreceived, p_agorot: clean ? Math.round(parseFloat(clean) * 100) : null });
+  setBusy(b, false);
+  if (r.error) return toast(r.error.message, { type: "error", timeout: 8000 });
+  toast(r.data);
+  for (const wait of [15000, 35000, 70000]) setTimeout(loadMorning, wait);
+  loadMorning();
+});
+
 document.addEventListener("click", async (e) => {
   const c = e.target.closest("[data-mcredit]"), s = e.target.closest("[data-msend]");
   if (!c && !s) return;
@@ -1947,7 +1974,7 @@ document.addEventListener("click", async (e) => {
     const d = morningRows.find((x) => x.id === s.dataset.msend);
     if (create && !confirm(d?.kind === "credit_note"
       ? "Issue the credit note in Morning? It cancels the buyer's invoice-receipt for good."
-      : `Issue this payout's invoice-receipt to Lemon Squeezy in Morning (${usd(d?.summary?.total_cents)})? A real tax document: it can only be cancelled with a credit note.`)) return;
+      : `Issue this payout's invoice-receipt to Lemon Squeezy in Morning (${d?.summary?.received_ils_agorot ? `₪${(d.summary.received_ils_agorot / 100).toFixed(2)}` : usd(d?.summary?.total_cents)})? A real tax document: it can only be cancelled with a credit note.`)) return;
     setBusy(s, true, create ? "Issuing…" : "Asking…");
     r = await supabase.rpc("morning_send", { p_id: s.dataset.msend, p_action: s.dataset.act });
     setBusy(s, false);

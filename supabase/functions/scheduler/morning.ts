@@ -279,7 +279,7 @@ function morningError(status: number, data: any) {
 
 type PayoutRow = { date?: string; sale?: string; order_id?: string; net_cents?: number };
 
-async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRow[] }) {
+async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRow[]; received_ils_agorot?: number | null }) {
   const rows = (Array.isArray(d.payout_rows) ? d.payout_rows : []).slice(0, 5000);
   const ids = [...new Set(rows.map((r) => String(r.order_id ?? "")).filter((x) => /^\d+$/.test(x)))];
   // The CSV's "Order #…" can be Lemon Squeezy's order id or its order number (16 Nov 2026: the 15 Nov payout's lines
@@ -335,18 +335,32 @@ async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRo
   const vat = il - Math.round(il / 1.18);
   const date = d.payout_date;
   const dateHe = date.split("-").reverse().join(".");
+  // In shekels at what the bank received (Jeinna, 2 Dec 2026): the dollars split between Israel and abroad in the same
+  // proportion, the 18% VAT worked out from the shekel amount, one bank-transfer payment of exactly that amount.
+  const ils = Math.round(Number(d.received_ils_agorot) || 0);
+  const cur = ils > 0 ? "ILS" : "USD";
+  const ilAmt = ils > 0 ? Math.round(il * ils / total) : il;
+  const abroadAmt = ils > 0 ? ils - ilAmt : abroad;
+  const totalAmt = ils > 0 ? ils : total;
+  const rate = ils > 0 ? ils / total : 0;
   const income = [];
-  if (il > 0) income.push({ description: "מכירות דיגיטליות בחנות MWP דרך למון סקוויזי, לקוחות בישראל (כולל מע״מ)", quantity: 1, price: il / 100, currency: "USD", vatType: 1 });
-  if (abroad > 0) income.push({ description: "מכירות דיגיטליות בחנות MWP דרך למון סקוויזי, לקוחות בחו״ל (פטור ממע״מ)", quantity: 1, price: abroad / 100, currency: "USD", vatType: 2 });
+  if (ilAmt > 0) income.push({ description: "מכירות דיגיטליות בחנות MWP דרך למון סקוויזי, לקוחות בישראל (כולל מע״מ)", quantity: 1, price: ilAmt / 100, currency: cur, vatType: 1 });
+  if (abroadAmt > 0) income.push({ description: "מכירות דיגיטליות בחנות MWP דרך למון סקוויזי, לקוחות בחו״ל (פטור ממע״מ)", quantity: 1, price: abroadAmt / 100, currency: cur, vatType: 2 });
+  const received = ils > 0
+    ? ` התקבלו בבנק ₪${(ils / 100).toFixed(2)} עבור $${(total / 100).toFixed(2)} (שער בפועל ${rate.toFixed(4)}).`
+    : "";
   const payload = {
-    type: 320, lang: "he", currency: "USD", vatType: 0,
+    type: 320, lang: "he", currency: cur, vatType: 0,
     description: `תשלום מלמון סקוויזי מ-${dateHe}`,
     client: { name: "Lemon Squeezy, LLC", country: "US", emails: [], add: false },
     income,
-    payment: [{ type: 4, price: total / 100, currency: "USD", date }],
-    remarks: `התשלום של למון סקוויזי (Merchant of Record) מ-${dateHe}: ${rows.length} שורות. הסכומים הם נטו אחרי עמלות למון סקוויזי והחזרים. לקוחות בישראל: מע״מ 18% כלול. לקוחות בחו״ל: פטור (0%).`,
+    payment: [{ type: 4, price: totalAmt / 100, currency: cur, date }],
+    remarks: `התשלום של למון סקוויזי (Merchant of Record) מ-${dateHe}: ${rows.length} שורות. הסכומים הם נטו אחרי עמלות למון סקוויזי והחזרים. לקוחות בישראל: מע״מ 18% כלול. לקוחות בחו״ל: פטור (0%).${received}`,
   };
-  const summary = { lines: rows.length, il_cents: il, abroad_cents: abroad, vat_cents: vat, total_cents: total, fees_cents: fees, israeli_orders: israeli, unmatched };
+  const summary = {
+    lines: rows.length, il_cents: il, abroad_cents: abroad, vat_cents: vat, total_cents: total, fees_cents: fees, israeli_orders: israeli, unmatched,
+    ...(ils > 0 ? { currency: "ILS", received_ils_agorot: ils, il_ils: ilAmt, abroad_ils: abroadAmt, vat_ils: ilAmt - Math.round(ilAmt / 1.18), rate } : {}),
+  };
   return { payload, summary };
 }
 
