@@ -106,6 +106,9 @@ function show() {
       const { giftSignup } = await import("./api.js");   // the sign-in library loads only when someone signs up
       await giftSignup({ name: d.name.trim(), email: d.email, phone: d.phone.trim(), consent: form.consent.checked, lang: he() ? "he" : "en" });
       store.set(DONE, "1");
+      // Meta Pixel "Lead" (Matan, 3 Dec 2026: Meta ads that bring free-guide sign-ups). Sent only with Advertising
+      // consent (mwpTrack checks MWP_CONSENT.ads); never the name, email or phone.
+      if (window.mwpTrack) window.mwpTrack("Lead", { content_name: "free-guide", content_category: "mwp-field-guides-sample", lang: he() ? "he" : "en" });
       card.querySelector(".gift__body").innerHTML = `
         <p class="gift__kick">${T("Almost there", "כמעט שם")}</p>
         <h2 class="gift__h" id="gift-h">${T("Check your inbox.", "בדקו את תיבת המייל.")}</h2>
