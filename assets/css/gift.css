@@ -1,8 +1,8 @@
 /* The free Field Guides sample pop-up (assets/js/lib/gift.js). Self-contained: pages load different stylesheets.
    Desktop: a centred card with a photo beside the form. Phones: a sheet from the bottom, never a full-screen block. */
 .gift { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px;
-  font-family: "Google Sans", "Heebo", system-ui, sans-serif; }
-.gift [lang="he"], .gift [dir="rtl"] { font-family: "Heebo", "Google Sans", system-ui, sans-serif; }
+  font-family: "Google Sans", system-ui, sans-serif; }
+.gift [lang="he"], .gift [dir="rtl"] { font-family: Google Sans, system-ui, sans-serif; }
 .gift__back { position: absolute; inset: 0; background: rgba(5, 5, 4, .66); backdrop-filter: blur(4px); opacity: 0; transition: opacity .3s; }
 .gift__card { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); width: min(860px, 100%);
   max-height: calc(100vh - 32px); overflow: auto; border-radius: 24px; background: #100E0C; color: #FEFBF1;

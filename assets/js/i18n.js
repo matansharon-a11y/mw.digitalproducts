@@ -1386,7 +1386,7 @@ export function initI18n() {
   if (!document.querySelector('link[data-heebo]')) {
     const l = document.createElement("link");
     l.rel = "stylesheet"; l.dataset.heebo = "";
-    l.href = "https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap";
+    l.href = "https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700&display=swap";
     document.head.appendChild(l);
   }
   document.title = hebrew(document.title).trim();

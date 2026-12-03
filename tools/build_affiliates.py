@@ -130,7 +130,7 @@ CSS = """
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:#0A0908;color:#FEFBF1;font-family:"Google Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-html[lang=he] body{font-family:Heebo,"Google Sans",sans-serif}
+html[lang=he] body{font-family:Google Sans,sans-serif}
 html[lang=he] .only-en,html:not([lang=he]) .only-he{display:none!important}
 img{display:block;max-width:100%}
 a{color:inherit}

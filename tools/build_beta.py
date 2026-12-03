@@ -3,7 +3,7 @@ Photographers read Matan's Ambassador Program terms, accept them and get MWP Pre
 Field Guides free. Joining (the `beta` Edge Function) adds them to monday.com (Shop Ambassadors) through
 Make and emails them a link to My downloads. Panel works with their own email sign-in on up to 2 computers.
 The terms text below is Matan's, word for word: change it only with his OK, and bump TERMS_VERSION in
-supabase/functions/beta/index.ts when it changes. Same look as the home page (dark, gold, Google Sans / Heebo).
+supabase/functions/beta/index.ts when it changes. Same look as the home page (dark, gold, Google Sans / Google Sans).
 Run: python3 tools/build_beta.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -171,7 +171,7 @@ html[dir=rtl] .input[dir=ltr]{text-align:right}
 .sh-title .grad{font-weight:600}
 .sh-meta{margin:14px 0 0;font-size:14px;color:#8C979F}
 html[lang=he] .only-en,html:not([lang=he]) .only-he{display:none!important}
-.only-he.sh-body{font-family:Heebo,"Google Sans",sans-serif}
+.only-he.sh-body{font-family:Google Sans,sans-serif}
 html[dir=rtl] .doc-h,html[dir=rtl] .toc a{text-align:right}
 .only-he .ch.doc .ch-in{padding-left:0;padding-right:52px}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:40px 64px 0;border-top:1px solid rgba(254,251,241,.08);border-bottom:1px solid rgba(254,251,241,.08)}

@@ -110,18 +110,18 @@
           lemon: "התשלום מתבצע בקופה של דודו פיימנטס, ספקית התשלומים שלנו, ולה הודעת עוגיות משלה.", privacy: "מדיניות הפרטיות", save: "שמירת הבחירות שלי", close: "סגירה", on: "פעיל", off: "כבוי" },
   };
   const CK_CSS = `
-.ck-card{position:fixed;z-index:110;right:88px;bottom:20px;width:min(400px,calc(100vw - 112px));padding:20px 20px 18px;border-radius:18px;border:1px solid rgba(244,175,86,.3);background:#16130F;color:#FEFBF1;font:400 14.5px/1.55 "Google Sans","Heebo",sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s ease}
+.ck-card{position:fixed;z-index:110;right:88px;bottom:20px;width:min(400px,calc(100vw - 112px));padding:20px 20px 18px;border-radius:18px;border:1px solid rgba(244,175,86,.3);background:#16130F;color:#FEFBF1;font:400 14.5px/1.55 "Google Sans",sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .35s ease}
 .ck-card.on{opacity:1;transform:none}
 .ck-card h2,.ck-box h2{margin:0 0 6px;font-size:17px;font-weight:600;color:#FEFBF1}
 .ck-card p{margin:0 0 14px;color:#CDD7DD}
 .ck-row{display:flex;flex-wrap:wrap;gap:10px}
-.ck-btn{min-height:44px;padding:0 20px;border-radius:999px;font:700 14.5px "Google Sans","Heebo",sans-serif;cursor:pointer}
+.ck-btn{min-height:44px;padding:0 20px;border-radius:999px;font:700 14.5px "Google Sans",sans-serif;cursor:pointer}
 .ck-btn.gold{border:0;background:linear-gradient(90deg,#E4AA7C,#F4AF56);color:#1A1208}
 .ck-btn.line{border:1.5px solid rgba(254,251,241,.28);background:transparent;color:#FEFBF1}
 .ck-btn.line:hover{border-color:#F4AF56;color:#F4AF56}
 .ck-btn:focus-visible,.ck-box a:focus-visible,.ck-x:focus-visible{outline:3px solid #FEFBF1;outline-offset:2px}
 .ck-scrim{position:fixed;inset:0;z-index:300;background:rgba(10,9,8,.6)}
-.ck-box{position:fixed;z-index:301;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px 20px;border-radius:20px;border:1px solid rgba(244,175,86,.3);background:#16130F;color:#FEFBF1;font:400 14.5px/1.6 "Google Sans","Heebo",sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.ck-box{position:fixed;z-index:301;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px 20px;border-radius:20px;border:1px solid rgba(244,175,86,.3);background:#16130F;color:#FEFBF1;font:400 14.5px/1.6 "Google Sans",sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .ck-box .ck-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .ck-x{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#CDD7DD;font-size:22px;line-height:1;cursor:pointer}
 .ck-x:hover{background:rgba(254,251,241,.08);color:#FEFBF1}

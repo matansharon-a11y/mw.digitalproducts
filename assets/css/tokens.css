@@ -43,7 +43,7 @@
 
   /* Type: Google Sans Flex, light headlines with bold emphasis, like mw.photography */
   --f-sans: "Google Sans Flex", "Google Sans", "Helvetica Neue", Arial, sans-serif;
-  --f-he: "Google Sans Flex", "Heebo", Arial, sans-serif;
+  --f-he: "Google Sans Flex", Google Sans, Arial, sans-serif;
 
   --fs-xs: 0.8125rem;   /* 13 */
   --fs-sm: 0.9375rem;   /* 15 */
