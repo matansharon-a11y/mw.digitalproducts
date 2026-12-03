@@ -18,7 +18,7 @@ export const CONFIG = {
   SITE_URL: SITE_ROOT,
 
   // Where customers can reach a person
-  SUPPORT_EMAIL: "contact@matanwildphotography.com",
+  SUPPORT_EMAIL: "contact@mw-phototours.com",
 
   // Display locale for prices and dates
   LOCALE: "en-US",

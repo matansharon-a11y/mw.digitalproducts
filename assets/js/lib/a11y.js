@@ -453,7 +453,7 @@ ${card('data-flag="mute"', s.mute, "mute", t("mute"))}${card('data-flag="hideIma
 ${card("data-readview", false, "read", t("readView"))}${card("data-vkb", !!host.querySelector(".a11y-vkb"), "kb", t("vkb"))}</div></section>
 </div>
 <div class="a11y-foot"><button type="button" class="a11y-reset" data-reset>${I.reset}${t("reset")}</button>
-<div class="a11y-links"><a href="/accessibility/">${t("statement")}</a><a href="mailto:contact@matanwildphotography.com?subject=${encodeURIComponent(t("report") + " · " + location.hostname + location.pathname)}">${t("report")}</a></div></div>
+<div class="a11y-links"><a href="/accessibility/">${t("statement")}</a><a href="mailto:contact@mw-phototours.com?subject=${encodeURIComponent(t("report") + " · " + location.hostname + location.pathname)}">${t("report")}</a></div></div>
 </div>`;
   }
   function open(from) {

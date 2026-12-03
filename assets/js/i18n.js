@@ -526,7 +526,7 @@ const HE = {
   "You were there. Now make the photo show it.": "הייתם שם. עכשיו תנו לתמונה להראות את זה.",
   "See the photo before you press the shutter.": "לראות את התמונה לפני שלוחצים.",
   "Footer": "קישורים",
-  "All photos: Matan Wild · contact@matanwildphotography.com": "כל הצילומים: מתן שרון · contact@matanwildphotography.com",
+  "All photos: Matan Wild · contact@mw-phototours.com": "כל הצילומים: מתן שרון · contact@mw-phototours.com",
 
   // categories
   "Preset pack": "חבילת פריסטים",

@@ -203,11 +203,11 @@ NAGISHNA_SRC = ""
 def site_footer(lang="en"):
     he = lang == "he"
     links = "".join(f'<a href="{he_href(href) if he else href}">{h if he else e}</a>' for href, e, h in FOOTER_LINKS)
-    credit = "כל הצילומים: מתן שרון · contact@matanwildphotography.com" if he else "All photos: Matan Wild · contact@matanwildphotography.com"
+    credit = "כל הצילומים: מתן שרון · contact@mw-phototours.com" if he else "All photos: Matan Wild · contact@mw-phototours.com"
     legal = "".join(f'<a href="{href}">{h if he else e}</a>' for href, e, h in LEGAL_LINKS)
     rights = "כל הזכויות שמורות © <span data-year>2026</span> MW Photo Tours" if he else "All rights reserved © <span data-year>2026</span> MW Photo Tours"
     widget = f'\n<script src="{NAGISHNA_SRC}" defer></script>' if NAGISHNA_SRC else ""
-    return (f'<footer class="site-foot">\n<div class="wrap container">\n<div class="sf-brand">{"MW - Photo Tours" if he else "MW PHOTO TOURS"}</div>\n'
+    return (f'<footer class="site-foot">\n<div class="wrap container">\n<div class="sf-brand"><a href="{"https://mw-phototours.com/" if he else "https://mw-phototours.com/en/"}" style="color:inherit">{"MW - Photo Tours" if he else "MW PHOTO TOURS"}</a></div>\n'
             f'<nav class="sf-links" aria-label="{"קישורים" if he else "Footer"}">{links}</nav>\n'
             f'<div class="sf-legal"><div class="sf-credits"><p class="sf-rights">{rights}</p><p class="sf-credit">{credit}</p></div>'
             f'<nav class="sf-terms" aria-label="{"מסמכים משפטיים" if he else "Legal"}">{legal}'
