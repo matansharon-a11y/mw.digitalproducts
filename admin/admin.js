@@ -1813,9 +1813,9 @@ boot();
 
 
 // ---- Sales → Morning invoices (8 Nov 2026): one invoice-receipt to Lemon Squeezy per payout, and the earlier
-// Issuing in Morning is paused (Jeinna, 16 Nov 2026: "gray that out, we will be considering it in the future"):
-// every Issue button shows greyed out and does nothing; previews still work. Set to true to bring them back.
-const MORNING_ISSUE_ON = false;
+// Issuing in Morning: paused 16 Nov 2026 (Jeinna: "gray that out"), switched back on 7 Dec 2026 (Jeinna).
+// false = every Issue button shows greyed out and does nothing; previews always work.
+const MORNING_ISSUE_ON = true;
 function issueBtn(attrs, label) {
   return MORNING_ISSUE_ON
     ? `<button class="btn btn--sm" type="button" ${attrs}>${label}</button>`
