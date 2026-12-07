@@ -27,8 +27,8 @@ export function payoutWindow(now = new Date()) {
 async function due(db: Db) {
   const w = payoutWindow();
   const { data: orders } = await db.from("orders").select("total_cents, currency")
-    .eq("status", "paid").eq("test_mode", false).gte("created_at", `${w.from}T00:00:00Z`).lt("created_at", `${w.payout}T00:00:00Z`);
-  const { data: docs } = await db.from("morning_documents").select("id, status").eq("kind", "payout").gte("payout_date", w.payout);
+    .eq("status", "paid").eq("test_mode", false).eq("provider", "lemonsqueezy").gte("created_at", `${w.from}T00:00:00Z`).lt("created_at", `${w.payout}T00:00:00Z`);
+  const { data: docs } = await db.from("morning_documents").select("id, status").eq("kind", "payout").or("payout_provider.is.null,payout_provider.eq.lemonsqueezy").gte("payout_date", w.payout);
   const issued = (docs ?? []).some((d: { status: string }) => d.status === "issued");
   return { ...w, sales: orders?.length ?? 0, gross: (orders ?? []).reduce((s: number, o: { total_cents: number }) => s + (o.total_cents || 0), 0), currency: orders?.[0]?.currency ?? "USD", started: (docs ?? []).length > 0, issued };
 }

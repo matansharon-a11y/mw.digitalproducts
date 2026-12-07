@@ -279,9 +279,12 @@ function morningError(status: number, data: any) {
 
 type PayoutRow = { date?: string; sale?: string; order_id?: string; net_cents?: number };
 
-async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRow[]; received_ils_agorot?: number | null }) {
+async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRow[]; received_ils_agorot?: number | null; payout_provider?: string | null }) {
   const rows = (Array.isArray(d.payout_rows) ? d.payout_rows : []).slice(0, 5000);
-  const ids = [...new Set(rows.map((r) => String(r.order_id ?? "")).filter((x) => /^\d+$/.test(x)))];
+  // Dodo payouts (7 Dec 2026, scheduler/dodo_payouts.ts): lines carry Dodo's payment ids (pay_…), the shop's order_number
+  const dodo = d.payout_provider === "dodo";
+  const SALE = dodo ? /^pay_[A-Za-z0-9]+$/ : /^\d+$/;
+  const ids = [...new Set(rows.map((r) => String(r.order_id ?? "")).filter((x) => SALE.test(x)))];
   // The CSV's "Order #…" can be Lemon Squeezy's order id or its order number (16 Nov 2026: the 15 Nov payout's lines
   // matched nothing by id, so every sale counted as abroad and the 18% never showed): match either.
   // Live orders only: Lemon Squeezy's test-mode orders reuse the same order numbers (16 Nov 2026: test copies of
@@ -289,8 +292,9 @@ async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRo
   const cols = "checkout_order_id, order_number, vat_rate, country, customers(country)";
   const [{ data: byLsId }, { data: byNumber }] = ids.length
     ? await Promise.all([
-        db.from("orders").select(cols).eq("test_mode", false).in("checkout_order_id", ids),
-        db.from("orders").select(cols).eq("test_mode", false).in("order_number", ids),
+        dodo ? Promise.resolve({ data: [] }) : db.from("orders").select(cols).eq("test_mode", false).in("checkout_order_id", ids),
+        dodo ? db.from("orders").select(cols).eq("test_mode", false).eq("provider", "dodo").in("order_number", ids)
+             : db.from("orders").select(cols).eq("test_mode", false).in("order_number", ids),
       ])
     : [{ data: [] }, { data: [] }];
   const byId = new Map<string, unknown>();
@@ -303,14 +307,14 @@ async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRo
     const cents = Math.round(Number(r.net_cents) || 0);
     const id = String(r.order_id ?? "");
     // a line that isn't a sale (Lemon Squeezy's "Payout fee"): counted with the payout's main group below
-    if (!/^\d+$/.test(id)) { fees += cents; continue; }
+    if (!SALE.test(id)) { fees += cents; continue; }
     // deno-lint-ignore no-explicit-any
     const o: any = byId.get(id);
     let isIL = false;
     if (o) {
       const c = String(o.country ?? o.customers?.country ?? "").toUpperCase();
       isIL = Number(o.vat_rate) > 0 || c === "IL" || /^(ISRAEL|ישראל)$/.test(c);
-    } else if (/^\d+$/.test(id) && key) {
+    } else if (!dodo && key) {
       // a sale the shop doesn't have (bought on Lemon Squeezy's own page): the buyer's billing country
       try {
         const res = await fetch(`https://api.lemonsqueezy.com/v1/orders/${id}`, {
@@ -344,21 +348,25 @@ async function payoutDoc(db: Db, d: { payout_date: string; payout_rows: PayoutRo
   const totalAmt = ils > 0 ? ils : total;
   const rate = ils > 0 ? ils / total : 0;
   const income = [];
-  if (ilAmt > 0) income.push({ description: "מכירות דיגיטליות בחנות MWP דרך למון סקוויזי, לקוחות בישראל (כולל מע״מ)", quantity: 1, price: ilAmt / 100, currency: cur, vatType: 1 });
-  if (abroadAmt > 0) income.push({ description: "מכירות דיגיטליות בחנות MWP דרך למון סקוויזי, לקוחות בחו״ל (פטור ממע״מ)", quantity: 1, price: abroadAmt / 100, currency: cur, vatType: 2 });
+  const via = dodo ? "דודו פיימנטס" : "למון סקוויזי";
+  if (ilAmt > 0) income.push({ description: `מכירות דיגיטליות בחנות MWP דרך ${via}, לקוחות בישראל (כולל מע״מ)`, quantity: 1, price: ilAmt / 100, currency: cur, vatType: 1 });
+  if (abroadAmt > 0) income.push({ description: `מכירות דיגיטליות בחנות MWP דרך ${via}, לקוחות בחו״ל (פטור ממע״מ)`, quantity: 1, price: abroadAmt / 100, currency: cur, vatType: 2 });
   const received = ils > 0
     ? ` התקבלו בבנק ₪${(ils / 100).toFixed(2)} עבור $${(total / 100).toFixed(2)} (שער בפועל ${rate.toFixed(4)}).`
     : "";
   const payload = {
     type: 320, lang: "he", currency: cur, vatType: 0,
-    description: `תשלום מלמון סקוויזי מ-${dateHe}`,
-    client: { name: "Lemon Squeezy, LLC", country: "US", emails: [], add: false },
+    description: `תשלום מ${via} מ-${dateHe}`,
+    // Dodo's legal name for the client line: to confirm with the accountant / Dodo's payout statement
+    client: dodo ? { name: "Dodo Payments", emails: [], add: false } : { name: "Lemon Squeezy, LLC", country: "US", emails: [], add: false },
     income,
     payment: [{ type: 4, price: totalAmt / 100, currency: cur, date }],
-    remarks: `התשלום של למון סקוויזי (Merchant of Record) מ-${dateHe}: ${rows.length} שורות. הסכומים הם נטו אחרי עמלות למון סקוויזי והחזרים. לקוחות בישראל: מע״מ 18% כלול. לקוחות בחו״ל: פטור (0%).${received}`,
+    remarks: dodo
+      ? `התשלום של ${via} (Merchant of Record) מ-${dateHe}: ${rows.length} מכירות. הסכום הוא נטו אחרי עמלות ${via} ועמלת ההעברה, מחולק בין המכירות לפי הסכום ששילם כל קונה. לקוחות בישראל: מע״מ 18% כלול. לקוחות בחו״ל: פטור (0%).${received}`
+      : `התשלום של למון סקוויזי (Merchant of Record) מ-${dateHe}: ${rows.length} שורות. הסכומים הם נטו אחרי עמלות למון סקוויזי והחזרים. לקוחות בישראל: מע״מ 18% כלול. לקוחות בחו״ל: פטור (0%).${received}`,
   };
   const summary = {
-    lines: rows.length, il_cents: il, abroad_cents: abroad, vat_cents: vat, total_cents: total, fees_cents: fees, israeli_orders: israeli, unmatched,
+    provider: dodo ? "Dodo Payments" : "Lemon Squeezy", lines: rows.length, il_cents: il, abroad_cents: abroad, vat_cents: vat, total_cents: total, fees_cents: fees, israeli_orders: israeli, unmatched,
     ...(ils > 0 ? { currency: "ILS", received_ils_agorot: ils, il_ils: ilAmt, abroad_ils: abroadAmt, vat_ils: ilAmt - Math.round(ilAmt / 1.18), rate } : {}),
   };
   return { payload, summary };

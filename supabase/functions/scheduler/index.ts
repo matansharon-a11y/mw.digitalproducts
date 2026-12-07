@@ -44,6 +44,7 @@ import { morning, morningList, morningResult, morningSend } from "./morning.ts";
 import { lsCustomerCountry } from "../_shared/lscountry.ts";
 import { checkins } from "./checkin.ts";
 import { payoutReminder } from "./payout_reminder.ts";
+import { dodoPayouts } from "./dodo_payouts.ts";
 
 const SITE = Deno.env.get("SITE_URL") ?? "https://shop.mw.photography";
 const UUID_RE = /^[0-9a-f-]{36}$/i;
@@ -113,6 +114,7 @@ Deno.serve(async (req) => {
       case "payout_reminder": return reply(await payoutReminder(db, (purpose) => emailHook(db, purpose)));
     case "checkins": return reply(await checkins(db, (purpose) => emailHook(db, purpose)));
       case "morning_send": return reply(await morningSend(db, String(body.id ?? "")));
+      case "dodo_payouts": return reply(await dodoPayouts(db, (id) => morningSend(db, id)));
       case "morning": return reply(await morning(db, UUID_RE.test(String(body.order_id ?? "")) ? String(body.order_id) : ""));
       case "update_emails": return reply(await updateEmails(db, String(body.notice_id ?? "")));
       case "customer_deleted": return reply(await customerDeleted(String(body.email ?? "")));

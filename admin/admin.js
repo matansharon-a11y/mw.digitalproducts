@@ -1916,7 +1916,7 @@ async function loadMorning() {
     const ilsBtn = d.status !== "issued" && d.status !== "sending" && d.status !== "waiting"
       ? `<button class="btn btn--sm btn--ghost" type="button" data-mreceived="${d.id}">${m.received_ils_agorot ? "Change ₪ received" : "₪ received in the bank"}</button>`
       : "";
-    return `<tr><td>${esc(d.payout_date ? new Date(d.payout_date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "")}<div class="meta">${m.lines ?? ""} lines</div></td>
+    return `<tr><td>${esc(d.payout_date ? new Date(d.payout_date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "")}<div class="meta">${esc(m.provider || "Lemon Squeezy")} · ${m.lines ?? ""} lines</div></td>
       <td class="num">${m.total_cents != null ? usd(m.il_cents) : ""}</td><td class="num">${m.total_cents != null ? usd(m.vat_cents) : ""}</td>
       <td class="num">${m.total_cents != null ? usd(m.abroad_cents) : ""}</td><td class="num"><b>${m.total_cents != null ? usd(m.total_cents) : ""}</b></td>
       <td><div class="mcell"><span class="dchip dchip--${d.status === "issued" ? "ok" : d.status === "failed" ? "bad" : d.status === "preview" ? "warn" : "muted"}">${esc(MSTATUS[d.status] || d.status)}</span>${previewOrPdf(d)}${sendBtns(d)}${ilsBtn}</div>${d.status === "failed" ? `<div class="meta mfail__why">${esc(d.error || "")}</div>` : ""}${ilsNote}${note}</td></tr>`;
@@ -1974,7 +1974,7 @@ document.addEventListener("click", async (e) => {
     const d = morningRows.find((x) => x.id === s.dataset.msend);
     if (create && !confirm(d?.kind === "credit_note"
       ? "Issue the credit note in Morning? It cancels the buyer's invoice-receipt for good."
-      : `Issue this payout's invoice-receipt to Lemon Squeezy in Morning (${d?.summary?.received_ils_agorot ? `₪${(d.summary.received_ils_agorot / 100).toFixed(2)}` : usd(d?.summary?.total_cents)})? A real tax document: it can only be cancelled with a credit note.`)) return;
+      : `Issue this payout's invoice-receipt to ${d?.summary?.provider || "Lemon Squeezy"} in Morning (${d?.summary?.received_ils_agorot ? `₪${(d.summary.received_ils_agorot / 100).toFixed(2)}` : usd(d?.summary?.total_cents)})? A real tax document: it can only be cancelled with a credit note.`)) return;
     setBusy(s, true, create ? "Issuing…" : "Asking…");
     r = await supabase.rpc("morning_send", { p_id: s.dataset.msend, p_action: s.dataset.act });
     setBusy(s, false);
