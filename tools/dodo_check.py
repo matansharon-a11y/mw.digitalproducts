@@ -57,3 +57,23 @@ if key:
             print(f"- {path}: {len(items)} in 3 days, keys {sorted(j.keys())}, statuses {sorted({str(i.get('status')) for i in items})}, item fields {sorted(items[0].keys())[:30] if items else '-'}")
         except Exception as e:
             print(f"- {path}: failed ({e})")
+
+# Payouts (7 Dec 2026, for the Morning payout invoice): what Dodo paid out, and the live paid orders since the switch
+if key:
+    print("\n## Dodo payouts")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"{base}/payouts?page_size=20&page_number=0", headers={"Authorization": f"Bearer {key}"}), timeout=30) as r:
+            j = json.loads(r.read())
+        items = j.get("items") if isinstance(j.get("items"), list) else j.get("data") or []
+        for p in items:
+            print("- " + json.dumps({k: v for k, v in p.items() if k not in ("business_id", "remarks", "payout_document_url")}))
+        if not items:
+            print(f"- none (answer keys {sorted(j.keys())})")
+    except Exception as e:
+        print(f"- failed ({e})")
+live = get("orders?provider=eq.dodo&test_mode=is.false&select=order_number,created_at,status,total_cents,tax_cents,currency,vat_rate,country"
+           "&order=created_at.asc&limit=200")
+print(f"\n## Live Dodo orders since the switch ({len(live)})")
+for o in live:
+    print(f"- {o['created_at'][:16]} · {o['order_number']} · {o['status']} · {o['total_cents'] / 100:.2f} {o['currency']} · tax {(o.get('tax_cents') or 0) / 100:.2f}"
+          f" · vat_rate {o.get('vat_rate')} · country {o.get('country') or '-'}")
