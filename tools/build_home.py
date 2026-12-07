@@ -171,8 +171,12 @@ PAIRS = [
 LD = __import__("json").dumps([
     {"@context": "https://schema.org", "@type": "Organization", "name": "MWP", "alternateName": "MW Photo Tours",
      "url": "https://shop.mw.photography/", "logo": "https://shop.mw.photography/assets/img/favicon-512.png",
-     "founder": {"@type": "Person", "name": "Matan Sharon", "alternateName": ["Matan Wild", "מתן שרון", "מתן וויילד"], "jobTitle": "Photographer", "url": "https://mw.photography"}, "email": "contact@mw-phototours.com",
-     "sameAs": ["https://mw.photography", "https://mw-phototours.com"], "description": "Lightroom presets, plugins for Lightroom Classic and Photoshop, and photography guides by photographer Matan Wild (Matan Sharon), founder of MW Photo Tours."},
+     "founder": {"@type": "Person", "@id": "https://mw-phototours.com/#matan-sharon", "name": "Matan Sharon", "alternateName": ["Matan Wild", "מתן שרון", "מתן ווילד"],
+                 "jobTitle": "Wildlife photographer, founder of MW Photo Tours", "url": "https://mw.photography",
+                 "sameAs": ["https://mw-phototours.com/", "https://www.youtube.com/@matanwildphotography", "https://www.instagram.com/mw_phototours/",
+                            "https://www.tiktok.com/@mwphototours", "https://fstopgear.com/Matan-Sharon"]},
+     "email": "contact@mw-phototours.com",
+     "sameAs": ["https://mw.photography", "https://mw-phototours.com", "https://www.instagram.com/mw_phototours/"], "description": "Lightroom presets, plugins for Lightroom Classic and Photoshop, and photography guides by photographer Matan Wild (Matan Sharon), founder of MW Photo Tours."},
     {"@context": "https://schema.org", "@type": "WebSite", "name": "MWP", "url": "https://shop.mw.photography/", "inLanguage": ["en", "he"]},
 ], ensure_ascii=False)
 
