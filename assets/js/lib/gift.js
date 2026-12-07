@@ -46,7 +46,7 @@ function show() {
         <p class="gift__kick">${T("Free · MWP Field Guides", "חינם · מדריכי השטח של MWP")}</p>
         <h2 class="gift__h" id="gift-h">${T("16 lessons from the Field Guides, free.", "16 שיעורים ממדריכי השטח, בחינם.")}</h2>
         <p class="gift__sub">${T("Composition, light, colour and planning, from Matan Wild's four guides. We'll email you a link: it opens your free account with the guide inside.",
-          "קומפוזיציה, אור, צבע ותכנון, מתוך ארבעת המדריכים של מתן וויילד. נשלח לכם קישור במייל: הוא פותח את החשבון החינמי שלכם, והמדריך מחכה בפנים.")}</p>
+          "קומפוזיציה, אור, צבע ותכנון, מתוך ארבעת המדריכים של מתן ווילד. נשלח לכם קישור במייל: הוא פותח את החשבון החינמי שלכם, והמדריך מחכה בפנים.")}</p>
         <form class="gift__form" novalidate>
           <div class="gift__names">
             <label><span>${T("First name", "שם פרטי")}</span><input name="first" autocomplete="given-name" required maxlength="60"></label>

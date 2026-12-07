@@ -68,7 +68,7 @@ def terms_pdf_he(member, out_path):
     body = [
         '<p class="kick">תוכנית השגרירים של MWP</p>',
         "<h1>תנאי השימוש: עותק חתום</h1>",
-        f'<p class="meta">{TERMS_DATE_HE} · מתן וויילד · גרסת התנאים <span class="ltr">{TERMS_VERSION}</span></p>',
+        f'<p class="meta">{TERMS_DATE_HE} · מתן ווילד · גרסת התנאים <span class="ltr">{TERMS_VERSION}</span></p>',
         # one line per detail (MuPDF's table layout doesn't handle right-to-left columns)
         '<div class="box">' + "".join(f'<p class="row"><span class="k">{k}:</span> {v}</p>' for k, v in rows) + "</div>",
         f"<p>{clean(TERMS_INTRO_HE[0])}</p>",

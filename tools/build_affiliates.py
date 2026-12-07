@@ -77,7 +77,7 @@ def block(i):
 <p class="badge">{t("By invitation · From January 2027", "בהזמנה אישית · מינואר 2027")}</p>
 <h1 class="h1">{t('MWP Affiliate <span class="grad">Program</span>', 'תוכנית השותפים <span class="grad">של MWP</span>')}</h1>
 <p class="lead">{t("You're invited to share the editing toolkit of Matan Wild, founder of MW Photo Tours, in your own words, and to earn from every sale your code brings.",
-  "אנחנו מזמינים אתכם לשתף, במילים שלכם, את ערכת העריכה של מתן וויילד, מייסד אם־דבליו פוטו טורס, ולהרוויח מכל מכירה שהקוד שלכם מביא.")}</p>
+  "אנחנו מזמינים אתכם לשתף, במילים שלכם, את ערכת העריכה של מתן ווילד, מייסד אם־דבליו פוטו טורס, ולהרוויח מכל מכירה שהקוד שלכם מביא.")}</p>
 <div class="you" data-you hidden>
 <p class="you-hi">{t("Hi", "היי")} <span data-name></span>. {t("Your code:", "הקוד שלכם:")}</p>
 <p class="you-code" dir="ltr" data-code></p>

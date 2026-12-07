@@ -88,7 +88,7 @@ FOOT = {
     "en": ("You're getting this because you asked for the free Field Guides sample on shop.mw.photography and said yes to tips and offers.",
            "Matan Wild · MWP", "Unsubscribe"),
     "he": ("קיבלתם את המייל כי ביקשתם את הטעימה החינמית ממדריכי השטח ב-shop.mw.photography ואישרתם לקבל טיפים והצעות.",
-           "מתן וויילד · MWP", "הסרה מרשימת התפוצה"),
+           "מתן ווילד · MWP", "הסרה מרשימת התפוצה"),
 }
 # the launch email goes to the whole audience, not only the gift's people
 LIST_NOTE = {
