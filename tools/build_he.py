@@ -174,6 +174,8 @@ def hebrew_links(nodes, sales, here):
                 n.set("href", "/he/" + (m.group(1) or ""))
             elif re.match(r"^/shop/?(#.*)?$", h):
                 n.set("href", "/shop/he/" + (h.split("#", 1)[1:] and "#" + h.split("#", 1)[1] or ""))
+            elif h == "https://mw-phototours.com/en/":
+                n.set("href", "https://mw-phototours.com/")   # the tours site's Hebrew home
             elif h.startswith("#"):
                 n.set("href", here + h)          # the page has <base href="/">: keep in-page links on this page
 

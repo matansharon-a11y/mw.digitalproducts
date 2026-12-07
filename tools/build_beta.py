@@ -395,7 +395,7 @@ html .nav .wrap,html.nav-scrolled .nav .wrap{{height:80px;transition:none}}
 <div class="sh-brand"><img src="/assets/img/logo-mark.png" alt=""><p class="kick">MWP Ambassador Program</p></div>
 <h2 class="sh-title" id="terms-h">Terms of <span class="grad">Use.</span></h2>
 <p class="sh-meta only-en" data-no-i18n>{TERMS_DATE} · Matan Wild</p>
-<p class="sh-meta only-he" lang="he" dir="rtl" data-no-i18n>{TERMS_DATE_HE} · מתן וויילד</p>
+<p class="sh-meta only-he" lang="he" dir="rtl" data-no-i18n>{TERMS_DATE_HE} · מתן ווילד</p>
 </header>
 <div class="facts">{FACTS_HTML}</div>
 <div class="sh-body only-en" lang="en" dir="ltr" data-no-i18n>

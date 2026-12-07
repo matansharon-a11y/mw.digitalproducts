@@ -15,7 +15,7 @@ NAMES = [
     ("MWP Photoshop Plugin Panel", f"התוסף לפוטושופ של {MWP}"), ("MWP PHOTOSHOP PLUGIN PANEL", f"התוסף לפוטושופ של {MWP}"),
     ("MWP Lightroom Classic Plugin", f"התוסף ללייטרום של {MWP}"), ("MWP Photoshop Plugin", f"התוסף לפוטושופ של {MWP}"), ("MWP PHOTOSHOP PLUGIN", f"התוסף לפוטושופ של {MWP}"),
     ("MW Photo Tours", "MW - Photo Tours"), ("MW PHOTO TOURS", "MW - Photo Tours"),
-    ("Matan Wild Photography", "מתן וויילד צילום"), ("Matan Wild", "מתן שרון"),
+    ("Matan Wild Photography", "מתן ווילד צילום"), ("Matan Wild", "מתן שרון"),
     ("Lemon Squeezy", "למון סקוויזי"),
     ("Photoshop (Beta)", "פוטושופ (בטא)"), ("Photoshop", "פוטושופ"), ("PHOTOSHOP", "פוטושופ"),
     ("Lightroom Classic", "לייטרום קלאסיק"), ("Lightroom Mobile", "לייטרום מובייל"),

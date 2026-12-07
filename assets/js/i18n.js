@@ -298,6 +298,7 @@ const HE = {
   // landing menu, About Matan, hero, My details (drafts for Matan)
   "FAQs": "שאלות נפוצות",
   "About Matan": "על מתן",
+  "Photo tours in Israel and worldwide": "מסעות צילום בארץ ובעולם",
   "Tools from a photographer": "כלים של צלם",
   "who works in the field.": "שעובד בשטח.",
   "Matan Wild is a wildlife photographer, the owner of MW Photo Tours and the founder of The Wild Side of Photography magazine. Matan leads photography expeditions around the world and teaches photographers and content creators. The presets, the Panel and the Field Guides come from that same work, from the shot to the edit.":
@@ -1254,7 +1255,7 @@ const NAMES = [
   ["MWP PHOTOSHOP PLUGIN PANEL", "התוסף לפוטושופ של MWP"],
   ["MW Photo Tours", "MW - Photo Tours"],
   ["MW PHOTO TOURS", "MW - Photo Tours"],
-  ["Matan Wild Photography", "מתן וויילד צילום"],
+  ["Matan Wild Photography", "מתן ווילד צילום"],
   ["Matan Wild", "מתן שרון"],
   ["Lemon Squeezy", "למון סקוויזי"],
   ["Dodo Payments", "דודו פיימנטס"],

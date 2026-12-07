@@ -116,6 +116,8 @@ MENU_ICON = ('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke
 def he_href(href):
     """The Hebrew address of a page: Hebrew visitors go straight there, never through the English page and its
     redirect (a second page load that shows as a flicker)."""
+    if href == "https://mw-phototours.com/en/":   # the tours site's Hebrew home
+        return "https://mw-phototours.com/"
     if href.startswith("/#") or href == "/":
         return "/he" + href
     path, _, anchor = href.partition("#")   # a link to a section keeps it
@@ -138,7 +140,7 @@ MENU_GROUPS = [
                         ("/panel/", "Photoshop Plugin Panel", "פאנל התוסף לפוטושופ"),
                         ("/field-guides/", "Photography Guides", "מדריכי צילום"),
                         ("/shop/", "Compare all", "השוואה בין כולם"), ("/#bundles", "Bundles", "חבילות")]),
-    (("More", "עוד"), [("/#about", "About Matan", "על מתן"), ("#a11y", "Accessibility", "נגישות")]),   # #a11y opens the accessibility menu (a11y.js)
+    (("More", "עוד"), [("/#about", "About Matan", "על מתן"), ("https://mw-phototours.com/en/", "Photo tours in Israel and worldwide", "מסעות צילום בארץ ובעולם"), ("#a11y", "Accessibility", "נגישות")]),   # #a11y opens the accessibility menu (a11y.js)
     (("Your account", "החשבון שלי"), [("/account/", "My downloads", "ההורדות שלי"), ("/account/#orders", "Order history", "היסטוריית הזמנות"),
                                       ("/account/#details", "My details", "הפרטים שלי"), ("/support/", "Help and support", "עזרה ותמיכה")]),
 ]
@@ -190,7 +192,8 @@ def menu_button(lang="en"):
 
 FOOTER_LINKS = [("/field-guides/", "Photography guides", "מדריכי צילום"), ("/presets/#plugin", "Lightroom plugin", "תוסף ללייטרום"),
                 ("/presets/#presets", "Presets", "פריסטים"), ("/panel/", "Photoshop plugin", "תוסף לפוטושופ"), ("/shop/", "All products", "כל המוצרים"), ("/#free-guide", "Free guide", "מדריך חינם"), ("/account/", "My downloads", "ההורדות שלי"),
-                ("/support/", "Contact support", "פנייה לתמיכה")]
+                ("/support/", "Contact support", "פנייה לתמיכה"),
+                ("https://mw-phototours.com/en/", "Photo tours in Israel and worldwide", "מסעות צילום בארץ ובעולם")]   # link to the tours site (Matan, 7 Dec 2026)
 # The bottom row, as on mw-phototours.com (Jeinna, 30 Oct 2026): rights line, the legal pages and Cookie settings.
 LEGAL_LINKS = [("/legal/#terms", "Terms", "תנאים"), ("/legal/#refunds", "Refunds", "החזרים"),
                ("/legal/#privacy", "Privacy policy", "מדיניות פרטיות"), ("/accessibility/", "Accessibility statement", "הצהרת נגישות")]
