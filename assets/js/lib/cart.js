@@ -1,4 +1,4 @@
-import { initReferral, offerFor, offersFor, offerPrice, refCode } from "./referral.js";
+import { initReferral, offerFor, offersFor, offerPrice, refCode } from "./offers.js";
 import { isDodo, loadProvider } from "./provider.js";
 import { isIsraeli, isIsraeliPhone } from "./vat.js";
 // Header icons (account menu + cart) and the cart drawer. Works on every shop page; its imports are the sale (sale.js) and Israeli VAT (vat.js).
@@ -171,7 +171,7 @@ function money(cents, cur) {
 // 2026). So in Hebrew every row also shows the dollar amount charged, and the total says it plainly. The same
 // switch is in prices.js and tools/bake_prices.py.
 const SHOW_ILS = false;   // dollars everywhere, Hebrew pages too (Jeinna, 10 Nov 2026)
-// A sale (sale.js) or an affiliate's code (referral.js): rows and totals use the lower price; the original is struck
+// A sale (sale.js) or an affiliate's code (offers.js): rows and totals use the lower price; the original is struck
 // through beside it.
 const usdOf = (i) => offerPrice(i.price_cents, i.slug, i.currency);
 const ilsOf = (i) => offerPrice(i.price_ils_cents, i.slug, "ILS");

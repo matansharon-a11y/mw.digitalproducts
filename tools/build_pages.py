@@ -87,6 +87,7 @@ def page(name, title, desc, body, script, extra_head="", announce=True, early=""
 {body}
 </main>
 {FOOTER}
+<script type="module">import {{ initCart }} from "./assets/js/lib/cart.js"; initCart();</script>
 <script type="module" src="assets/js/pages/{script}?v={ver(script)}"></script>
 </body>
 </html>

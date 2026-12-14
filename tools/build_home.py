@@ -308,6 +308,12 @@ html = f'''<!doctype html>
 {home_story.JS}
 <script src="assets/js/lib/nav.js" defer></script>
 <script type="module">
+  // The cart starts on its own (14 Dec 2026): a script that fails elsewhere (a Safari content blocker, an old browser)
+  // can no longer leave the buy buttons doing nothing.
+  import {{ initCart }} from "./assets/js/lib/cart.js";
+  initCart();
+</script>
+<script type="module">
   import {{ initI18n }} from "./assets/js/i18n.js";
   import {{ initCart }} from "./assets/js/lib/cart.js";
   import {{ initPrices }} from "./assets/js/lib/prices.js";
