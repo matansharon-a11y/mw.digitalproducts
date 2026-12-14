@@ -648,6 +648,7 @@ const HE = {
   "Go to my downloads": "להורדות שלי",
   "Save with a bundle": "חוסכים עם חבילה",
   "Compare all four": "השוואה בין הארבעה",
+  "Or one tool": "או כלי אחד",
   "Keep your account.": "שמרו את החשבון.",
   "Choose a password to sign in next time. You can skip this: a sign-in link by email works too.": "בחרו סיסמה כדי להיכנס בפעם הבאה. אפשר גם לדלג: קישור כניסה במייל עובד באותה מידה.",
   "At least 8 characters": "לפחות 8 תווים",

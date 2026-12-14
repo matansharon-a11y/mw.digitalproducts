@@ -129,17 +129,18 @@ def he_href(href):
 # The top bar (25 Oct 2026): five main links on wide screens, everything else in the ☰ menu (Matan wants it). Hiding
 # the main links altogether would make people find things less often (NN/g), so on desktop they stay in view;
 # on phones and tablets the ☰ menu holds them.
-PRIMARY_LINKS = [("/presets/", "Lightroom", "לייטרום"), ("/panel/", "Photoshop Plugin", "תוסף לפוטושופ"),
-                 ("/field-guides/", "Photography Guides", "מדריכי צילום"), ("/shop/", "Compare", "השוואה"), ("/#bundles", "Bundles", "חבילות")]
+PRIMARY_LINKS = [("/#bundles", "Bundles", "חבילות"), ("/presets/", "Lightroom", "לייטרום"), ("/panel/", "Photoshop Plugin", "תוסף לפוטושופ"),
+                 ("/field-guides/", "Photography Guides", "מדריכי צילום"), ("/shop/", "Compare", "השוואה")]   # bundles first (Matan, 14 Dec 2026)
 
 # The ☰ menu: a side panel in groups. Shop, About, the account, and the social accounts (Jeinna, 25 Oct 2026:
 # Instagram and Facebook from Matan's sites, WhatsApp on +972 53-743-2878).
 MENU_GROUPS = [
-    (("Shop", "חנות"), [("/presets/", "Lightroom Plugin + Presets", "התוסף ללייטרום + פריסטים"),
+    (("Shop", "חנות"), [("/#bundles", "Bundles", "חבילות"),   # bundles first, then the best seller (Matan, 14 Dec 2026)
+                        ("/presets/", "Lightroom Plugin + Presets", "התוסף ללייטרום + פריסטים"),
                         ("/presets/#presets", "Presets only", "פריסטים בלבד"),
                         ("/panel/", "Photoshop Plugin Panel", "פאנל התוסף לפוטושופ"),
                         ("/field-guides/", "Photography Guides", "מדריכי צילום"),
-                        ("/shop/", "Compare all", "השוואה בין כולם"), ("/#bundles", "Bundles", "חבילות")]),
+                        ("/shop/", "Compare all", "השוואה בין כולם")]),
     (("More", "עוד"), [("/#about", "About Matan", "על מתן"), ("https://mw-phototours.com/en/", "Photo tours in Israel and worldwide", "מסעות צילום בארץ ובעולם"), ("#a11y", "Accessibility", "נגישות")]),   # #a11y opens the accessibility menu (a11y.js)
     (("Your account", "החשבון שלי"), [("/account/", "My downloads", "ההורדות שלי"), ("/account/#orders", "Order history", "היסטוריית הזמנות"),
                                       ("/account/#details", "My details", "הפרטים שלי"), ("/support/", "Help and support", "עזרה ותמיכה")]),

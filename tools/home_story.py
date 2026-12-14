@@ -3,6 +3,7 @@
 All wording comes from the existing home copy (drafts for Matan); facts are the ones on the sales pages."""
 
 IMG = "assets/pages/img/"
+import re
 import home_devices
 from brand import devices
 CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4AF56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>'
@@ -54,7 +55,17 @@ HERO = f"""<script>(function(){{var h=document.documentElement;h.classList.add("
 </section>"""
 
 
-SCENES = [home_devices.shoot, home_devices.sort, home_devices.edit, home_devices.finish]   # the same scene per chapter on phones
+# Sales order (Matan, 14 Dec 2026: "bundles first, then the best seller, the Lightroom Classic plugin, then presets"):
+# the plugin, MWP Presets, the Photoshop Plugin Panel, the Field Guides. CHAPTERS above keep the workflow order they were
+# written in; ORDER picks them in the sales order, and each chapter keeps its own device scene.
+ORDER = [1, 2, 3, 0]
+_SC = [home_devices.shoot, home_devices.sort, home_devices.edit, home_devices.finish]
+CHAPTERS = [CHAPTERS[o] for o in ORDER]
+def _scene(n):
+    """Chapter n's scene, with its data-i renumbered to the new place."""
+    return lambda: re.sub(r'data-i="\d"', f'data-i="{n}"', _SC[ORDER[n]](), count=1)
+SCENES = [_scene(n) for n in range(len(ORDER))]   # the same scene per chapter on phones
+DEVICES_HTML = '<div class="st-devs" aria-hidden="true" data-no-i18n>' + "".join(f() for f in SCENES) + "</div>"
 
 
 def _step(c):
@@ -88,7 +99,7 @@ STORY = f"""<section class="st-ch" id="shop" aria-label="The collection">
 <div class="st-grid">
 <div class="st-media" aria-hidden="true">
 {"".join(f'<div class="st-mwrap{" st-first" if i == 0 else ""}"><img class="st-mimg" data-i="{i}" src="{IMG}{c["img"]}" alt="" loading="lazy" style="object-position: {c["pos"]}"></div>' for i, c in enumerate(CHAPTERS))}
-{home_devices.HTML}
+{DEVICES_HTML}
 <div class="st-vf st-vf-sm"><span></span><span></span><span></span><span></span></div>
 <div class="st-count"><span class="st-cur">01</span><span class="st-of">/ 0{len(CHAPTERS)}</span></div>
 </div>
@@ -180,11 +191,11 @@ html.st-wait .st-l > span,html.st-wait .st-in,html.st-wait .st-hero-img{animatio
 [dir=rtl] .st-ghost{right:auto;left:0}
 .st-texts{position:relative;z-index:1;width:100%;max-width:560px;min-height:520px}
 .st-prog{display:flex;gap:22px;margin-bottom:40px}
-.st-prog span{position:relative;padding-bottom:10px;font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(254,251,241,.38);transition:color .5s}
-.st-prog span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#E4AA7C,#F4AF56);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-[dir=rtl] .st-prog span::after{transform-origin:right}
-.st-prog span.on{color:#FEFBF1}
-.st-prog span.on::after,.st-prog span.done::after{transform:scaleX(1)}
+.st-prog > span{position:relative;padding-bottom:10px;font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(254,251,241,.38);transition:color .5s}
+.st-prog > span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#E4AA7C,#F4AF56);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+[dir=rtl] .st-prog > span::after{transform-origin:right}
+.st-prog > span.on{color:#FEFBF1}
+.st-prog > span.on::after,.st-prog > span.done::after{transform:scaleX(1)}
 .st-art{position:absolute;inset:auto 0 auto 0;top:70px;opacity:0;pointer-events:none;will-change:opacity,transform}
 .st-art.on{pointer-events:auto}
 .st-art:first-of-type{opacity:1}
@@ -264,7 +275,7 @@ html.st-wait .st-l > span,html.st-wait .st-in,html.st-wait .st-hero-img{animatio
 }
 @media (prefers-reduced-motion:reduce){
   .st-hero-img,.st-l > span,.st-in{animation:none}
-  .st-mwrap,.st-mimg,.st-art,.st-prog span::after{transition:none}
+  .st-mwrap,.st-mimg,.st-art,.st-prog > span::after{transition:none}
 }
 """
 
@@ -273,7 +284,7 @@ JS = """<script>
 // eased toward the scroll position every frame so it glides rather than jumps.
 (function () {
   var track = document.querySelector(".st-track"); if (!track) return;
-  var imgs = track.querySelectorAll(".st-mimg"), wraps = track.querySelectorAll(".st-mwrap"), arts = track.querySelectorAll(".st-art"), prog = track.querySelectorAll(".st-prog span");
+  var imgs = track.querySelectorAll(".st-mimg"), wraps = track.querySelectorAll(".st-mwrap"), arts = track.querySelectorAll(".st-art"), prog = track.querySelectorAll(".st-prog > span");
   var cur = track.querySelector(".st-cur"), n = arts.length;
   var ghosts = track.querySelectorAll(".st-ghost"), ambs = track.querySelectorAll(".st-amb"), devs = track.querySelectorAll(".st-media .st-dev"), mdevs = track.querySelectorAll(".st-mstage .st-dev");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

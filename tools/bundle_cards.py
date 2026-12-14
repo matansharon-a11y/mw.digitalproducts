@@ -17,7 +17,7 @@ CSS_V = hashlib.sha1(open(os.path.join(ROOT, "assets/css/bundles.css"), "rb").re
 CSS_LINK = f'<link rel="stylesheet" href="/assets/css/bundles.css?v={CSS_V}">'
 IMG = "/assets/pages/img/bundles/"
 
-# the products, in the shop's order (Lightroom Classic plugin, Photoshop panel, presets, guides)
+# the products; bundle contents list them in the sales order (Matan, 14 Dec 2026): plugin, presets, Photoshop panel, guides
 ITEMS = {
     "lr": ("Lightroom Classic plugin", "Lightroom Classic 13+",
            '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M7 13h4M7 16h7"/>'),
@@ -33,11 +33,11 @@ ALT = {"lr": "Lightroom Classic plugin window on a laptop", "ps": "MWP Photoshop
 
 # (name, line, slug, products, button, featured, where the devices stand)
 BUNDLES = [
-    ("The full set", "From the shot to the share", "full-set", ["lr", "ps", "pr", "fg"], "Get the full set", True,
+    ("The full set", "From the shot to the share", "full-set", ["lr", "pr", "ps", "fg"], "Get the full set", True,
      {"ps": (13, 27, 56, 1), "lr": (42, 6, 54, 2), "fg": (1, 6, 40, 3), "pr": (84, 6, 14.5, 4)}),
     ("Lightroom Plugin + Field Guides", "Shoot it, then edit it", "presets-field-guides", ["lr", "pr", "fg"], "Get the bundle", False,
      {"lr": (20, 22, 70, 1), "fg": (1, 6, 50, 2), "pr": (77, 6, 20, 3)}),
-    ("Lightroom Plugin + Photoshop Plugin Panel", "The same look in Lightroom and Photoshop", "presets-panel", ["lr", "ps", "pr"], "Get the bundle", False,
+    ("Lightroom Plugin + Photoshop Plugin Panel", "The same look in Lightroom and Photoshop", "presets-panel", ["lr", "pr", "ps"], "Get the bundle", False,
      {"ps": (2, 24, 64, 1), "lr": (33, 6, 58, 2), "pr": (79, 6, 18, 3)}),
     ("Field Guides + Photoshop Plugin Panel", "Learn the shot, then finish it in Photoshop", "field-guides-panel", ["ps", "fg"], "Get the bundle", False,
      {"ps": (3, 20, 68, 1), "fg": (47, 6, 51, 2)}),
