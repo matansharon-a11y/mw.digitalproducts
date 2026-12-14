@@ -22,11 +22,12 @@ if ("IntersectionObserver" in window && !reduce) {
   document.querySelectorAll("[data-r]").forEach((el) => io.observe(el));
 }
 
-// ---------------------------------------------------------------- product bar: shows once the hero is gone
+// ---------------------------------------------------------------- product bar: shown from the top (14 Dec 2026)
 const bar = document.querySelector(".pbar");
 const hero = document.querySelector(".hero, .lr-top");   // the Lightroom page opens with its two products instead of a hero
 if (bar && hero) {
-  const onScroll = () => bar.classList.toggle("on", hero.getBoundingClientRect().bottom < 80);
+  // Always on (Matan, 14 Dec 2026: finding the Buy button took endless scrolling); it used to wait for the hero to go
+  const onScroll = () => bar.classList.add("on");
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
   // the section in view is marked in the bar

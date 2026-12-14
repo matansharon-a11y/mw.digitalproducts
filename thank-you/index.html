@@ -144,16 +144,28 @@ html[lang=he] body,html[lang=he] body *:not(svg):not(svg *),html body [lang=he],
       <div class="stack">
         <p class="kick">MWP</p>
         <h1 class="display">Thank you. Your order is confirmed.</h1>
-        <p class="lead">Your files and video tutorials are ready in My downloads. We've also emailed you a link<span id="sent-to-wrap" hidden> at <b id="sent-to"></b></span>.</p>
       </div>
-      <div class="row">
-        <a class="btn" id="to-downloads" href="/account/">Go to my downloads</a>
-        <a class="btn btn--ghost" href="/#faq">Installation help</a>
+      <!-- Guest checkout (14 Dec 2026): thank-you.js fills this in. A new buyer is signed in here and gets the files at
+           once; someone with an account signs in as usual. Without script, the plain way to My downloads below. -->
+      <div class="ty-box" id="ty-box" aria-live="polite">
+        <p class="lead" id="ty-msg">Your files are ready in My downloads. We've also emailed you a link<span id="sent-to-wrap" hidden> at <b id="sent-to"></b></span>.</p>
+        <div class="row" id="ty-acts">
+          <a class="btn" id="to-downloads" href="/account/">Go to my downloads</a>
+          <a class="btn btn--ghost" href="/support/">Installation help</a>
+        </div>
+        <form class="ty-pass stack" id="ty-pass" hidden novalidate>
+          <p class="ty-pass-t"><b>Keep your account.</b> Choose a password to sign in next time. You can skip this: a sign-in link by email works too.</p>
+          <div class="ty-pass-row">
+            <input class="input" type="password" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" aria-label="Choose a password">
+            <button class="btn btn--ghost" type="submit">Save password</button>
+          </div>
+          <p class="muted ty-pass-err" role="status"></p>
+        </form>
       </div>
       <ol class="steps">
-        <li class="step"><span class="step__num">1</span><p class="step__title">Sign in</p><p class="muted">With the email you paid with.</p></li>
-        <li class="step"><span class="step__num">2</span><p class="step__title">Download</p><p class="muted">Your files, and the video tutorials beside them.</p></li>
-        <li class="step"><span class="step__num">3</span><p class="step__title">Install</p><p class="muted">Follow the guide inside the zip, or watch the tutorial.</p></li>
+        <li class="step"><span class="step__num">1</span><p class="step__title">Download</p><p class="muted">Your files, and the video tutorials beside them.</p></li>
+        <li class="step"><span class="step__num">2</span><p class="step__title">Install</p><p class="muted">Follow the guide inside the zip, or watch the tutorial.</p></li>
+        <li class="step"><span class="step__num">3</span><p class="step__title">Come back anytime</p><p class="muted">Sign in with the email you paid with to download again and get every update.</p></li>
       </ol>
     </div>
   </section>
@@ -166,6 +178,6 @@ html[lang=he] body,html[lang=he] body *:not(svg):not(svg *),html body [lang=he],
 </div>
 </footer>
 <script type="module">import { initCart } from "./assets/js/lib/cart.js"; initCart();</script>
-<script type="module" src="assets/js/pages/thank-you.js?v=98b67db2"></script>
+<script type="module" src="assets/js/pages/thank-you.js?v=b7850c6c"></script>
 </body>
 </html>

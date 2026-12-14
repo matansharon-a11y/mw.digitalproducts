@@ -272,9 +272,9 @@ html = f'''<!doctype html>
 <div class="faq">
 <details><summary>Is there anything for Lightroom Classic?</summary><div>Yes. I built a <a href="/presets/#plugin">Lightroom Classic plugin</a> (version 13 or newer) that sorts, organises, edits and exports a whole shoot. MWP Presets are included with it.</div></details>
 <details><summary>Which one should I start with?</summary><div>If you want to shoot better, start with <a href="/field-guides/">MWP Field Guides</a>. If you sort and edit whole shoots in Lightroom Classic, <a href="/presets/#plugin">the Lightroom Classic plugin</a>. If you want a finished look in one click, <a href="/presets/">MWP Presets</a>. If you finish your photos in Photoshop, <a href="/panel/">MWP Photoshop Plugin Panel</a>.</div></details>
-<details><summary>How do I get my files after paying?</summary><div>You get an email straight away. Open <a href="/account/">My downloads</a>, sign in to your MWP account, and everything you bought is there.</div></details>
+<details><summary>How do I get my files after paying?</summary><div>Right after payment, on the thank-you page. Your files are also always in <a href="/account/">My downloads</a>, where you sign in with the email you paid with.</div></details>
 <details><summary>Can I download again later?</summary><div>Yes. Sign in to My downloads any time, including for future updates to products you own.</div></details>
-<details><summary>Do I need an account?</summary><div>Yes. You create one with your email and a password before you pay, so your files and future updates are always waiting for you.</div></details>
+<details><summary>Do I need an account?</summary><div>No. You pay with your email, and your account is made for you. Your files open right after payment, and you can choose a password then or sign in later with a link we email you.</div></details>
 <details><summary>Do they work in Photoshop (Beta)?</summary><div>Yes. The MWP Photoshop Plugin Panel installs in both Photoshop and Photoshop (Beta), and one computer counts once even if you use both. The presets live in Camera Raw, which both apps share. The LUTs load in either app from Color Lookup, then Load 3D LUT.</div></details>
 <details><summary>What if something doesn't work for me?</summary><div>Write to <a href="/support/">support</a> within 14 days of purchase. We'll help you get it working, and if we can't, we'll refund you. The <a href="/legal/#refunds">refund policy</a> has the details.</div></details>
 </div>
@@ -287,7 +287,7 @@ html = f'''<!doctype html>
 <div class="about-body">
 <p class="kick">About Matan</p>
 <h2 class="h2">Hi, <span class="b grad">I'm Matan.</span></h2>
-<p class="about-intro">I founded MW Photo Tours in 2023. I lead nature and wildlife photography expeditions abroad and workshops in Israel, run the MWP photographers' community and publish the monthly magazine The Wild Side of Photography.</p>
+<p class="about-intro">I founded MW Photo Tours in 2023. I lead nature and wildlife photography expeditions abroad and workshops in Israel, run the MWP photographers' community and publish The Wild Side of Photography, a magazine that comes out every two months.</p>
 <p class="about-more">The plugins, the presets and the guides come out of that work: the edits and the lessons I share with photographers in the field, made so you can use them at home.</p>
 <a class="ghost about-go" href="https://mw.photography" target="_blank" rel="noopener">Visit mw.photography {EXT}</a>
 </div>

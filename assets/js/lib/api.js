@@ -221,9 +221,10 @@ export async function myOrders() {
 async function callFunction(name, body, { auth = false } = {}) {
   const headers = { "content-type": "application/json", apikey: CONFIG.SUPABASE_ANON_KEY };
   if (auth) {
+    // auth "optional": the session when there is one, else the public key (guest checkout, 14 Dec 2026)
     const { data } = await requireClient().auth.getSession();
-    if (!data.session) throw new ApiError("Please sign in first.", 401);
-    headers.authorization = `Bearer ${data.session.access_token}`;
+    if (!data.session && auth !== "optional") throw new ApiError("Please sign in first.", 401);
+    headers.authorization = `Bearer ${data.session ? data.session.access_token : CONFIG.SUPABASE_ANON_KEY}`;
   } else {
     headers.authorization = `Bearer ${CONFIG.SUPABASE_ANON_KEY}`;
   }
@@ -258,7 +259,15 @@ export async function myAffiliate() {
 // The ambassador's signed-terms PDF: { url } when ready, { preparing } while it's being made (202).
 export const signedTerms = (receipt) => callFunction("beta", { action: "signed_terms", ...(receipt ? { receipt } : {}) }, { auth: !receipt });
 // The buyer's checkout, made by the shop in English (Lemon Squeezy has no Hebrew and showed Hebrew browsers Bulgarian): { url }
-export const createCheckout = (o) => callFunction("checkout", o, { auth: true });
+export const createCheckout = (o) => callFunction("checkout", o, { auth: "optional" });
+// The thank-you page after a guest checkout: { token_hash, email } (a new account, sign in at once), { existing, email }
+// (sign in as usual) or { pending } (the order is still on its way: ask again)
+export const claimPurchase = (payment_id, c) => callFunction("claim", { payment_id, c });
+// Signs this browser in with the claim's one-time token
+export async function signInWithClaim(token_hash) {
+  const { error } = await requireClient().auth.verifyOtp({ token_hash, type: "magiclink" });
+  if (error) throw new ApiError(error.message);
+}
 // The Field Guides online. Each browser has its own device id (kept on this device), so the reader can hold a person
 // to 2 devices (guide-view; Matan, 14 Nov 2026). The name only helps them recognise it in My downloads.
 function readerDevice() {

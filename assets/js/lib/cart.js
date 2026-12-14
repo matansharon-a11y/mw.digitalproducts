@@ -351,9 +351,9 @@ export async function addSlugToCart(slug) {
   });
 }
 
-// ---------------------------------------------------------------- account before checkout
-// Purchases live in the buyer's account (downloads anytime, every future update), so checkout asks
-// them to create an account or sign in first, then comes back here with the cart open.
+// ---------------------------------------------------------------- account before checkout (Lemon Squeezy only)
+// With Dodo (since 14 Dec 2026) nobody needs an account before paying: the account is made from the email paid with.
+// This gate is kept only for a Lemon Squeezy checkout, which can't carry a guest's purchase to the thank-you page.
 function gateHTML() {
   const back = location.pathname + (location.search ? location.search + "&" : "?") + "cart=1";
   const to = (mode) => `/account/?${mode ? "mode=signup&" : ""}next=${encodeURIComponent(back)}`;
@@ -436,11 +436,14 @@ async function dodoCheckout(api, prof) {
 
 async function goToCheckout(link) {
   const { api, user } = await accountUser();
-  if (!user) { showGate(); return; }
+  // No account before paying (Matan, 14 Dec 2026): guests go straight to Dodo's page, which asks for their email and
+  // name; the thank-you page then gives them their files at once. Only Lemon Squeezy (before the switch) still asks
+  // for an account first.
+  if (!user && !(isDodo() && api)) { showGate(); return; }
   let prof = null;
-  try { prof = await api.myProfile(); } catch { /* the check below asks for it */ }
+  if (user) { try { prof = await api.myProfile(); } catch { /* the check below asks for it */ } }
   held = false;
-  if (!fullName(prof?.name)) {
+  if (user && !fullName(prof?.name)) {
     if (!document.documentElement.classList.contains("cart-open")) openCart();
     nameStep(link, prof);
     return;
@@ -648,7 +651,7 @@ export function initCart() {
     if (document.documentElement.classList.contains("cart-open")) closeCart();
     closeMenu();
   });
-  // Checkout links (cart, Pay, Buy now): account first.
+  // Checkout links (cart, Pay, Buy now): straight to payment (an account first only with Lemon Squeezy).
   document.addEventListener("click", (e) => {
     const co = e.target.closest("a[data-checkout]");
     if (co && co.getAttribute("aria-disabled") !== "true") {
