@@ -49,7 +49,7 @@ HERO = f"""<script>(function(){{var h=document.documentElement;h.classList.add("
 <h1 class="st-h1"><span class="st-l"><span style="--i:1">Pro editing,</span></span> <span class="st-l"><span class="grad" style="--i:2">in a few clicks.</span></span></h1>
 <p class="lead st-in" style="--i:3">I built these tools for every kind of photographer: plugins for Lightroom Classic and Photoshop, presets, and short photography guides that are easy to use.</p>
 <p class="st-meta st-in" style="--i:3">Instant download<span aria-hidden="true">·</span>Secure checkout<span aria-hidden="true">·</span>Free updates</p>
-<div class="ctas st-in" style="--i:4"><a class="btn" href="#shop">Find your tool</a></div>
+<div class="ctas st-in" style="--i:4"><a class="btn" href="/shop/">Shop now</a><a class="ghost" href="#shop">Find your tool</a></div>
 </div>
 </section>"""
 
@@ -109,7 +109,7 @@ CLOSE = """<section class="st-close">
 <div class="wrap">
 <p class="kick">MWP · by Matan Wild</p>
 <h2 class="st-big"><span>Shoot it. Edit it.</span> <span class="grad">Finish it.</span></h2>
-<div class="ctas"><a class="btn" href="#shop">Shop the collection</a></div>
+<div class="ctas"><a class="btn" href="/shop/">Shop the collection</a></div>
 </div>
 </section>"""
 

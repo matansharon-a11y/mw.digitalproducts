@@ -213,6 +213,7 @@ const HE = {
   "in the field.": "להכיר.",
   "Lightroom presets, a Photoshop panel and field guides from wildlife photographer Matan Wild. The animal stands out, the light stays true, and nothing looks fake.": "פריסטים ללייטרום, תוסף לפוטושופ ומדריכי שטח מאת צלם חיות הבר מתן שרון. החיה בולטת, האור נשאר אמיתי, ושום דבר לא נראה מזויף.",
   "Find your tool": "מצאו את הכלי שלכם",
+  "Shop now": "לחנות",
   "Start where you get stuck.": "לכל שלב בעבודה.",
   "Not sure what makes a strong wildlife photo? Start with the Field Guides. Lightroom feels confusing? MWP Presets. Photoshop feels like a maze of menus? MWP Photoshop Plugin Panel.": "לא בטוחים מה עושה צילום חיות בר חזק? מתחילים במדריכי השטח. לייטרום מבלבל? הפריסטים של MWP. פוטושופ מרגיש כמו מבוך של תפריטים? התוסף לפוטושופ של MWP.",
   "Know what to aim for, before you press the shutter": "137 שיעורים מהשטח",
