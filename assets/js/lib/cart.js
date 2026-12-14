@@ -323,10 +323,13 @@ export async function addSlugToCart(slug) {
   // visitors who aren't signed in don't load the account code.
   let signedIn = false;
   try { signedIn = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch { /* blocked */ }
-  const { api, user } = signedIn ? await accountUser() : { api: null, user: null };
+  // Capped at 3 seconds (14 Dec 2026): a stalled sign-in check (seen on Mac) left the button doing nothing at all.
+  const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+  let api = null, user = null;
+  if (signedIn) { try { ({ api, user } = await within(accountUser(), 3000)); } catch { /* go on: add it to the cart */ } }
   if (user && api) {
     try {
-      const own = new Set((await api.myLibrary()).filter((i) => !i.view_only && i.products).map((i) => i.products.slug));
+      const own = new Set((await within(api.myLibrary(), 3000)).filter((i) => !i.view_only && i.products).map((i) => i.products.slug));
       if (own.has(slug) || [...own].some((o) => includes(o, slug))) {
         notice = T("You already have this. Find it in My downloads.", "זה כבר אצלכם. הוא מחכה בעמוד ההורדות שלי.");
         openCart(); return;
