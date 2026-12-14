@@ -5,7 +5,8 @@
 // Lemon Squeezy's checkout has no Hebrew. Left to itself it follows the browser, and a browser set to Hebrew only got
 // the checkout in Bulgarian (it looks Russian; a customer couldn't find PayPal). A checkout made through the API with
 // checkout_options.locale = "en" "overrides any store-level or browser-detected locale" (Lemon Squeezy's API docs).
-// Called by cart.js with the buyer's session token; the email and account id come from the session, never the body.
+// Called by cart.js, with the buyer's session token when signed in (its email and account id come from the session,
+// never the body); since 14 Dec 2026 guests can check out through Dodo too.
 // On any failure cart.js falls back to the product's plain checkout link, so buying never stops.
 // ============================================================================
 import { admin, cors, fail, json } from "../_shared/http.ts";
@@ -21,8 +22,9 @@ Deno.serve(async (req) => {
   const db = admin();
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: auth } = await db.auth.getUser(jwt);
-  const user = auth?.user;
-  if (!user?.email) return fail(req, "Please sign in again.", 401);
+  // Guests can buy (Matan, 14 Dec 2026): no account before paying. Dodo asks for the email and name, and the
+  // thank-you page gives the files at once (claim function). A signed-in buyer still carries their account id.
+  const user = jwt && jwt.split(".").length === 3 ? auth?.user ?? null : null;
 
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* checked below */ }
@@ -33,6 +35,7 @@ Deno.serve(async (req) => {
   // Which provider takes payments now (shop_settings; set to Dodo once Dodo approves the store)
   const { data: setting } = await db.from("shop_settings").select("value").eq("key", "checkout_provider").maybeSingle();
   if (setting?.value === "dodo") return dodoCheckout(req, db, body, { source, vat, ref, user });
+  if (!user?.email) return fail(req, "Please sign in again.", 401);   // Lemon Squeezy (before the switch) still needs the account
   // Preview before the switch (Jeinna, 26 Nov 2026): the admin alone can try Dodo's checkout with ?pay=dodo on any page
   // (cart.js sends provider "dodo"); everyone else stays on Lemon Squeezy. Test orders unlock nothing except for the admin.
   if (body.provider === "dodo") {
@@ -105,7 +108,7 @@ function pxMeta(body: Record<string, unknown>): Record<string, string> {
 }
 
 async function dodoCheckout(req: Request, db: ReturnType<typeof admin>, body: Record<string, unknown>, o: {
-  source: string; vat: string; ref: string; user: { id: string; email?: string; user_metadata?: Record<string, unknown> };
+  source: string; vat: string; ref: string; user: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null;
 }) {
   const key = Deno.env.get("DODO_API_KEY") ?? "";
   if (!key) return fail(req, "Checkout isn't available right now.", 424);
@@ -120,7 +123,10 @@ async function dodoCheckout(req: Request, db: ReturnType<typeof admin>, body: Re
   if (ids.some((x) => !x)) return fail(req, "Checkout isn't available right now.", 424);
   const codes = [...new Set((Array.isArray(body.discount_codes) ? body.discount_codes : [body.discount_code]).map(String))]
     .filter((c) => /^[A-Z0-9]{3,32}$/.test(c)).slice(0, 5);
-  const metadata: Record<string, string> = { user_id: o.user.id };
+  // One-time code for the thank-you page's instant access (claim function); it travels only to Dodo and back
+  const claim = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[b % 62]).join("");
+  const metadata: Record<string, string> = { claim };
+  if (o.user) metadata.user_id = o.user.id;
   if (o.source) metadata.source = o.source;
   if (o.vat) metadata.vat = o.vat;
   if (o.ref) metadata.ref = o.ref;
@@ -133,10 +139,11 @@ async function dodoCheckout(req: Request, db: ReturnType<typeof admin>, body: Re
     // Dollars, as on every page (Jeinna, 10 Nov 2026). The real off switch is Dodo > Settings > Pricing > Adaptive
     // Currency (off): the test on 26 Nov 2026 charged pesos; Dodo ignores billing_currency while it is off.
     billing_currency: "USD",
-    customer: { email: o.user.email, ...(o.user.user_metadata?.name ? { name: String(o.user.user_metadata.name).slice(0, 100) } : {}) },
+    // A signed-in buyer's email is filled in; a guest types theirs on Dodo's page
+    ...(o.user?.email ? { customer: { email: o.user.email, ...(o.user.user_metadata?.name ? { name: String(o.user.user_metadata.name).slice(0, 100) } : {}) } } : {}),
     ...(codes.length ? { discount_codes: codes } : {}),
     metadata,
-    return_url: `${site}/thank-you/${lang === "he" ? "?lang=he" : ""}`,
+    return_url: `${site}/thank-you/?c=${claim}${lang === "he" ? "&lang=he" : ""}`,
     customization: { force_language: lang, theme: "dark" },
   };
   try {

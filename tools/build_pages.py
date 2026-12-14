@@ -197,9 +197,9 @@ page("index.html",
       <h2 class="h2" id="faq-title" style="margin-bottom:var(--s-5)">FAQs</h2>
       <div class="faq">
         <details><summary>Which programs do the products work with?</summary><div>Every product page lists what it works with under "Works with". Presets work in Lightroom Classic, Lightroom and Photoshop's Camera Raw; the plugin and the guides state their own requirements.</div></details>
-        <details><summary>How do I get my files after paying?</summary><div>You get an email straight away. Open <a class="link" href="/account/">My downloads</a>, enter the email you paid with, and click the sign-in link we send. Everything you bought is there.</div></details>
+        <details><summary>How do I get my files after paying?</summary><div>Right after payment, on the thank-you page. Your files are also always in <a class="link" href="/account/">My downloads</a>, where you sign in with the email you paid with.</div></details>
         <details><summary>Can I download again later?</summary><div>Yes. Sign in to My downloads any time, including for future updates to products you own.</div></details>
-        <details><summary>Do I need an account?</summary><div>No password to create. Your purchases are tied to your email, and you sign in with a one-time link.</div></details>
+        <details><summary>Do I need an account?</summary><div>No. You pay with your email, and your account is made for you. Your files open right after payment, and you can choose a password then or sign in later with a link we email you.</div></details>
         <details><summary>What if something doesn't work for me?</summary><div>Write to <a class="link" href="/support/">support</a> and we'll help. Our <a class="link" href="/legal/#refunds">refund policy</a> has the details.</div></details>
       </div>
     </div>
@@ -269,6 +269,20 @@ def _compare():
             f'<tr><td></td>{cols}</tr></thead><tbody>{rows}{prices}</tbody></table></div>')
 
 
+def _quick():
+    """Quick buy (Matan, 14 Dec 2026: finding the right product and its Buy button was clumsy): the four products as
+    short rows right under the shop's title: name, one line, price, Add to cart. The comparison follows for the details."""
+    def row(d):
+        name = ("MWP " + d["name"]) if d["key"] != "plugin" else "MWP Lightroom Classic Plugin"
+        incl = '<span class="sq-incl">MWP Presets included</span>' if d["key"] == "plugin" else ""
+        return (f'<li class="sq-row"><a class="sq-info" href="{d["href"]}"><b class="sq-name" data-no-i18n>{name}</b>{incl}'
+                f'<span class="sq-line">{d["line"]}</span></a>'
+                f'<span class="sq-price"><span data-price="{d["slug"]}" data-no-i18n>$0.00</span></span>'
+                f'<a class="btn sq-buy" href="#buy" data-add-to-cart="{d["slug"]}">Add to cart</a></li>')
+    return ('<ul class="sq" aria-label="Buy a product">' + "".join(row(d) for d in PRODUCTS) + "</ul>"
+            '<p class="sq-more"><a class="link" href="#bundles">Save with a bundle</a><span aria-hidden="true">·</span><a class="link" href="#compare">Compare all four</a></p>')
+
+
 def _itemlist():
     """schema.org ItemList of the four product pages, for search engines."""
     data = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
@@ -284,6 +298,7 @@ page("shop.html", "Compare Lightroom Presets, Plugins &amp; Guides · MWP Shop",
       <p class="kick">The MWP shop</p>
       <h1 class="display" id="shop-title">Four tools. <span class="grad">Pick yours.</span></h1>
       <p class="lead">The Lightroom plugin comes with the presets included. Save more with a bundle.</p>
+      {_quick()}
     </div>
   </section>
   <section class="section--tight sp-top" id="compare" aria-labelledby="shop-title">
@@ -781,16 +796,28 @@ page("thank-you.html", "Thank you · MWP", "Your order is confirmed.",
       <div class="stack">
         <p class="kick">MWP</p>
         <h1 class="display">Thank you. Your order is confirmed.</h1>
-        <p class="lead">Your files and video tutorials are ready in My downloads. We've also emailed you a link<span id="sent-to-wrap" hidden> at <b id="sent-to"></b></span>.</p>
       </div>
-      <div class="row">
-        <a class="btn" id="to-downloads" href="/account/">Go to my downloads</a>
-        <a class="btn btn--ghost" href="/#faq">Installation help</a>
+      <!-- Guest checkout (14 Dec 2026): thank-you.js fills this in. A new buyer is signed in here and gets the files at
+           once; someone with an account signs in as usual. Without script, the plain way to My downloads below. -->
+      <div class="ty-box" id="ty-box" aria-live="polite">
+        <p class="lead" id="ty-msg">Your files are ready in My downloads. We've also emailed you a link<span id="sent-to-wrap" hidden> at <b id="sent-to"></b></span>.</p>
+        <div class="row" id="ty-acts">
+          <a class="btn" id="to-downloads" href="/account/">Go to my downloads</a>
+          <a class="btn btn--ghost" href="/support/">Installation help</a>
+        </div>
+        <form class="ty-pass stack" id="ty-pass" hidden novalidate>
+          <p class="ty-pass-t"><b>Keep your account.</b> Choose a password to sign in next time. You can skip this: a sign-in link by email works too.</p>
+          <div class="ty-pass-row">
+            <input class="input" type="password" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" aria-label="Choose a password">
+            <button class="btn btn--ghost" type="submit">Save password</button>
+          </div>
+          <p class="muted ty-pass-err" role="status"></p>
+        </form>
       </div>
       <ol class="steps">
-        <li class="step"><span class="step__num">1</span><p class="step__title">Sign in</p><p class="muted">With the email you paid with.</p></li>
-        <li class="step"><span class="step__num">2</span><p class="step__title">Download</p><p class="muted">Your files, and the video tutorials beside them.</p></li>
-        <li class="step"><span class="step__num">3</span><p class="step__title">Install</p><p class="muted">Follow the guide inside the zip, or watch the tutorial.</p></li>
+        <li class="step"><span class="step__num">1</span><p class="step__title">Download</p><p class="muted">Your files, and the video tutorials beside them.</p></li>
+        <li class="step"><span class="step__num">2</span><p class="step__title">Install</p><p class="muted">Follow the guide inside the zip, or watch the tutorial.</p></li>
+        <li class="step"><span class="step__num">3</span><p class="step__title">Come back anytime</p><p class="muted">Sign in with the email you paid with to download again and get every update.</p></li>
       </ol>
     </div>
   </section>""", "thank-you.js", extra_head='\n  <meta name="robots" content="noindex">')

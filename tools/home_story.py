@@ -16,7 +16,7 @@ CHAPTERS = [
                "Every guide ends with drills, a checklist and a cheat sheet for your next shoot."],
          points=["4 PDF guides, 137 lessons", "Composition, colour, light and planning", "English and Hebrew"],
          cta="See the Field Guides", box="0cf44582c4078749d18156eec10c90d3.jpg", gk="FIELD GUIDES · PDF", sub="4 guides · 229 pages"),
-    dict(step="Sort", step_he="מיון", tag="Lightroom Classic plugin", name="Lightroom Classic Plugin", slug="mwp-presets", dev="mac win", href="presets/#plugin",
+    dict(step="Sort", step_he="מיון", tag="Lightroom Classic plugin", name="Lightroom Classic Plugin", slug="mwp-lightroom-plugin", dev="mac win", href="presets/#plugin",
          img="86b95f1970bb30f72735d73708d9c095.jpg", pos="80% 45%", alt="A photographer behind a long lens in the mountains, photographed by Matan Wild",
          title="From sorting to sharing",
          body=["Find the sharpest frame in every burst, build each trip into a collection per day, and keyword species from a list of 51,471. Then edit and export, all inside Lightroom Classic.",
@@ -49,7 +49,7 @@ HERO = f"""<script>(function(){{var h=document.documentElement;h.classList.add("
 <h1 class="st-h1"><span class="st-l"><span style="--i:1">Pro editing,</span></span> <span class="st-l"><span class="grad" style="--i:2">in a few clicks.</span></span></h1>
 <p class="lead st-in" style="--i:3">I built these tools for every kind of photographer: plugins for Lightroom Classic and Photoshop, presets, and short photography guides that are easy to use.</p>
 <p class="st-meta st-in" style="--i:3">Instant download<span aria-hidden="true">·</span>Secure checkout<span aria-hidden="true">·</span>Free updates</p>
-<div class="ctas st-in" style="--i:4"><a class="btn" href="#shop">Find your tool</a></div>
+<div class="ctas st-in" style="--i:4"><a class="btn" href="/shop/">Shop now</a><a class="ghost" href="#shop">Find your tool</a></div>
 </div>
 </section>"""
 
@@ -72,7 +72,7 @@ def _chapter_text(i, c):
 <div class="st-body">{"".join(f"<p>{t}</p>" for t in c["body"])}{f'<p class="st-close-line">{c["close"]}</p>' if c.get("close") else ""}</div>
 <ul class="st-pts">{lis}</ul>
 <p class="st-works">{devices(c["dev"])}</p>
-<div class="st-acts"><a class="btn" href="{c["href"]}">{c["cta"]} {ARROW}</a></div>
+<div class="st-acts"><a class="btn" href="#buy" data-add-to-cart="{c["slug"]}">Add to cart <span class="pr">· <span data-price="{c["slug"]}" data-no-i18n></span></span></a><a class="ghost" href="{c["href"]}">{c["cta"]} {ARROW}</a></div>
 <div class="st-mscene"><img class="st-mbg" src="{IMG}{c["img"]}" alt="{c["alt"]}" loading="lazy" style="object-position: {c["pos"]}"><div class="st-mstage" aria-hidden="true" data-no-i18n>{SCENES[i]()}</div></div>
 </article>"""
 
@@ -109,7 +109,7 @@ CLOSE = """<section class="st-close">
 <div class="wrap">
 <p class="kick">MWP · by Matan Wild</p>
 <h2 class="st-big"><span>Shoot it. Edit it.</span> <span class="grad">Finish it.</span></h2>
-<div class="ctas"><a class="btn" href="#shop">Shop the collection</a></div>
+<div class="ctas"><a class="btn" href="/shop/">Shop the collection</a></div>
 </div>
 </section>"""
 
@@ -202,8 +202,12 @@ html.st-wait .st-l > span,html.st-wait .st-in,html.st-wait .st-hero-img{animatio
 .st-pts svg{flex:none;margin-top:4px}
 .st-works{margin:18px 0 0;color:#CDD7DD}   /* where it works: icons only (Jeinna, 4 Nov 2026) */
 .st-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-.st-acts .btn svg{margin-inline-start:6px}
-[dir=rtl] .st-acts .btn svg{transform:scaleX(-1)}
+.st-acts .btn svg,.st-acts .ghost svg{margin-inline-start:6px}
+[dir=rtl] .st-acts .btn svg,[dir=rtl] .st-acts .ghost svg{transform:scaleX(-1)}
+/* Add to cart right on each product (Matan, 14 Dec 2026: finding the Buy button took endless scrolling) */
+.st-acts .ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 24px;border:1px solid rgba(254,251,241,.32);border-radius:64px;background:rgba(10,9,8,.25);color:#FEFBF1;font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .3s,color .3s}
+.st-acts .ghost:hover{border-color:#F4AF56;color:#F4AF56}
+@media (max-width:480px){.st-acts>a{flex:1 1 100%}}
 .st-art-img,.st-mscene{display:none}
 
 /* ---------- landing: closing line ---------- */

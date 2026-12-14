@@ -42,3 +42,6 @@ verify_jwt = false   # affiliate program: invitation links by token; admin actio
 
 [functions.dodo-webhook]
 verify_jwt = false   # Dodo Payments: verified by its Standard Webhooks signature (webhook-signature)
+
+[functions.claim]
+verify_jwt = false   # thank-you page after a guest checkout: checks the payment with Dodo and its one-time code (metadata.claim)
