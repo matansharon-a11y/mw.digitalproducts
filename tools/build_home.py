@@ -237,11 +237,7 @@ html = f'''<!doctype html>
 <main id="main">
 {home_story.HERO}
 
-{home_story.STORY}
-
-{reviews_section(featured=True, cls=dict(grad="b grad"))}
-
-<section class="sec" id="bundles">
+<section class="sec" id="bundles">  <!-- bundles first (Matan, 14 Dec 2026) -->
 <div class="wrap">
 <div class="head">
 <p class="kick">Bundles</p>
@@ -253,6 +249,11 @@ html = f'''<!doctype html>
 {bundle_cards.cards()}
 </div>
 </section>
+
+{home_story.STORY}
+
+{reviews_section(featured=True, cls=dict(grad="b grad"))}
+
 
 <section class="band" aria-label="Why buy here">
 <div class="wrap trust">

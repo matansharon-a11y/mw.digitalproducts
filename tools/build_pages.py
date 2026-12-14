@@ -220,19 +220,19 @@ def _img(prefix):
 # are also sold alone (Jeinna, 25 Oct 2026): each column has its own price and Add to cart (with_ would mark a product
 # sold only with another). The shop is the comparison table and the bundles; the product cards
 # came off on 23 Oct 2026 (Jeinna). The products themselves are presented on their pages.
-PRODUCTS = [
+PRODUCTS = [   # sales order (Matan, 14 Dec 2026): the best seller first
     dict(key="plugin", href="presets/#plugin", slug="mwp-lightroom-plugin", type="Plugin · Lightroom Classic 13 or newer", name="Lightroom Classic Plugin",
          line="Sort, keyword, edit and export a whole shoot in one window.",
          works="Lightroom Classic 13+ · Mac and Windows",
          alone="No presets needed.", cta="Add to cart", more="Details"),   # MWP Presets included (Jeinna, 25 Oct 2026)
-    dict(key="panel", href="panel/", slug="mwp-panel", type="Photoshop plugin", name="Photoshop Plugin Panel",
-         line="Pick the animal, the sky or the background. The panel does the masks.",
-         works="Photoshop 2023+ · Mac and Windows",
-         cta="Add to cart", more="See the panel"),
     dict(key="presets", href="presets/", slug="mwp-presets", type="Preset pack · Lightroom and Camera Raw", name="Presets",
          line="50 presets from Matan Wild's own edits, for desktop and phone.",
          works="Lightroom · Lightroom Classic · Mobile · Camera Raw",
          alone="No plugin needed.", cta="Add MWP Presets to cart", more="Details"),
+    dict(key="panel", href="panel/", slug="mwp-panel", type="Photoshop plugin", name="Photoshop Plugin Panel",
+         line="Pick the animal, the sky or the background. The panel does the masks.",
+         works="Photoshop 2023+ · Mac and Windows",
+         cta="Add to cart", more="See the panel"),
     dict(key="guides", href="field-guides/", slug="mwp-field-guides", type="PDF field guides", name="Field Guides",
          line="Know what to aim for before you press the shutter.",
          works="4 PDF guides · English and Hebrew",
@@ -240,11 +240,11 @@ PRODUCTS = [
 ]
 # The comparison: one row per question a buyer asks, one column per product (in PRODUCTS' order)
 COMPARE = [
-    ("What it is", ["A plugin: a window of tools inside Lightroom Classic", "A plugin: a window of tools inside Photoshop", "Presets and LUTs: a finished look in one click", "PDF guides: lessons for the shoot itself"]),
-    ("Works in", ["Lightroom Classic 13 or newer", "Photoshop 2023 or newer", "Lightroom, Lightroom Classic, Lightroom Mobile, Camera Raw; LUTs in Photoshop and video editors", "Any PDF reader: computer, tablet or phone"]),
-    ("Works on", [devices("mac win"), devices("mac win"), devices("mac win tablet phone"), devices("mac win tablet phone")]),   # icons only (Jeinna, 4 Nov 2026)
-    ("What you get", ["The plugin, with MWP Presets included; built-in help, video tutorials", "The plugin, an 11-page User Manual, an Installation Guide", "50 presets, 50 mobile files, 33 LUTs", "4 guides, 137 lessons, in English and Hebrew"]),
-    ("How you buy it", ["On its own, with MWP Presets included, or in a bundle", "On its own, or in a bundle", "On its own, or included with the plugin and in bundles", "All four, one guide at a time, or in a bundle" if SINGLE_GUIDES_LIVE else "On its own, or in a bundle"]),
+    ("What it is", ["A plugin: a window of tools inside Lightroom Classic", "Presets and LUTs: a finished look in one click", "A plugin: a window of tools inside Photoshop", "PDF guides: lessons for the shoot itself"]),
+    ("Works in", ["Lightroom Classic 13 or newer", "Lightroom, Lightroom Classic, Lightroom Mobile, Camera Raw; LUTs in Photoshop and video editors", "Photoshop 2023 or newer", "Any PDF reader: computer, tablet or phone"]),
+    ("Works on", [devices("mac win"), devices("mac win tablet phone"), devices("mac win"), devices("mac win tablet phone")]),   # icons only (Jeinna, 4 Nov 2026)
+    ("What you get", ["The plugin, with MWP Presets included; built-in help, video tutorials", "50 presets, 50 mobile files, 33 LUTs", "The plugin, an 11-page User Manual, an Installation Guide", "4 guides, 137 lessons, in English and Hebrew"]),
+    ("How you buy it", ["On its own, with MWP Presets included, or in a bundle", "On its own, or included with the plugin and in bundles", "On its own, or in a bundle", "All four, one guide at a time, or in a bundle" if SINGLE_GUIDES_LIVE else "On its own, or in a bundle"]),
 ]
 
 
@@ -280,7 +280,7 @@ def _quick():
                 f'<span class="sq-price"><span data-price="{d["slug"]}" data-no-i18n>$0.00</span></span>'
                 f'<a class="btn sq-buy" href="#buy" data-add-to-cart="{d["slug"]}">Add to cart</a></li>')
     return ('<ul class="sq" aria-label="Buy a product">' + "".join(row(d) for d in PRODUCTS) + "</ul>"
-            '<p class="sq-more"><a class="link" href="#bundles">Save with a bundle</a><span aria-hidden="true">·</span><a class="link" href="#compare">Compare all four</a></p>')
+            '<p class="sq-more"><a class="link" href="#bundles"><a class="link" href="#compare">Compare all four</a></p>')
 
 
 def _itemlist():
@@ -298,6 +298,21 @@ page("shop.html", "Compare Lightroom Presets, Plugins &amp; Guides · MWP Shop",
       <p class="kick">The MWP shop</p>
       <h1 class="display" id="shop-title">Four tools. <span class="grad">Pick yours.</span></h1>
       <p class="lead">The Lightroom plugin comes with the presets included. Save more with a bundle.</p>
+    </div>
+  </section>
+  <section class="section" id="bundles" style="padding-top:var(--s-5)" aria-labelledby="bundles-h">
+    <div class="container">
+      <p class="kick">Bundles</p>
+      <h2 class="display sp-h2" id="bundles-h">Buy together. <span class="grad">Pay less.</span></h2>
+      <p class="lead">Every bundle with MWP Presets includes the Lightroom Classic plugin.</p>
+      {launch_block()}
+      {bundle_cards.CSS_LINK}
+      {bundle_cards.cards()}
+    </div>
+  </section>
+  <section class="section--tight" aria-label="Buy a product">
+    <div class="container">
+      <p class="kick">Or one tool</p>
       {_quick()}
     </div>
   </section>
@@ -309,16 +324,6 @@ page("shop.html", "Compare Lightroom Presets, Plugins &amp; Guides · MWP Shop",
     </div>
   </section>
   {reviews_section(filters=True, cls=dict(sec="section", wrap="container", head="", h2="display sp-h2"))}
-  <section class="section" id="bundles" aria-labelledby="bundles-h">
-    <div class="container">
-      <p class="kick">Bundles</p>
-      <h2 class="display sp-h2" id="bundles-h">Buy together. <span class="grad">Pay less.</span></h2>
-      <p class="lead">Every bundle with MWP Presets includes the Lightroom Classic plugin.</p>
-      {launch_block()}
-      {bundle_cards.CSS_LINK}
-      {bundle_cards.cards()}
-    </div>
-  </section>
   {_itemlist()}""", "shop.js",
  extra_head='\n  <link rel="alternate" hreflang="en" href="https://shop.mw.photography/shop/"><link rel="alternate" hreflang="he" href="https://shop.mw.photography/shop/he/"><link rel="alternate" hreflang="x-default" href="https://shop.mw.photography/shop/">',
  early='\n  <script>try{if(localStorage.getItem("mwp_lang")==="he")location.replace("/shop/he/"+location.search+location.hash)}catch(e){}</script>')
