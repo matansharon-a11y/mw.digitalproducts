@@ -50,7 +50,7 @@ function onePerProduct(items) {
 
 // Always in this order (Matan, 24 Oct 2026): the Lightroom Classic plugin, MWP Photoshop Plugin Panel, MWP Presets,
 // the Field Guides. Anything else after them, newest first (the order myLibrary() returns).
-const PRODUCT_ORDER = ["mwp-lightroom-plugin", "mwp-panel", "mwp-presets", "mwp-field-guides"];
+const PRODUCT_ORDER = ["mwp-lightroom-plugin", "mwp-presets", "mwp-panel", "mwp-field-guides"];   // the sales order (Matan, 14 Dec 2026)
 const place = (slug) => (PRODUCT_ORDER.includes(slug) ? PRODUCT_ORDER.indexOf(slug) : PRODUCT_ORDER.length);
 
 // The video tutorials of one product: unlisted YouTube links, opened in a new tab.

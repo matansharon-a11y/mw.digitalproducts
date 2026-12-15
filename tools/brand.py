@@ -191,8 +191,8 @@ def menu_button(lang="en"):
             '</aside>')
 
 
-FOOTER_LINKS = [("/field-guides/", "Photography guides", "מדריכי צילום"), ("/presets/#plugin", "Lightroom plugin", "תוסף ללייטרום"),
-                ("/presets/#presets", "Presets", "פריסטים"), ("/panel/", "Photoshop plugin", "תוסף לפוטושופ"), ("/shop/", "All products", "כל המוצרים"), ("/#free-guide", "Free guide", "מדריך חינם"), ("/account/", "My downloads", "ההורדות שלי"),
+FOOTER_LINKS = [("/#bundles", "Bundles", "חבילות"), ("/presets/#plugin", "Lightroom plugin", "תוסף ללייטרום"),   # the sales order (Matan, 14 Dec 2026)
+                ("/presets/#presets", "Presets", "פריסטים"), ("/panel/", "Photoshop plugin", "תוסף לפוטושופ"), ("/field-guides/", "Photography guides", "מדריכי צילום"), ("/shop/", "All products", "כל המוצרים"), ("/#free-guide", "Free guide", "מדריך חינם"), ("/account/", "My downloads", "ההורדות שלי"),
                 ("/support/", "Contact support", "פנייה לתמיכה"),
                 ("https://mw-phototours.com/en/", "Photo tours in Israel and worldwide", "מסעות צילום בארץ ובעולם")]   # link to the tours site (Matan, 7 Dec 2026)
 # The bottom row, as on mw-phototours.com (Jeinna, 30 Oct 2026): rights line, the legal pages and Cookie settings.
