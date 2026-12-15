@@ -145,7 +145,8 @@
 .ck-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .ck-card .ck-row .ck-btn{flex:1 1 auto}
 @media (max-width:700px){.ck-card{right:16px;left:16px;width:auto;bottom:76px}}
-@media print{.ck-card{display:none!important}}`;
+@media print{.ck-card{display:none!important}}
+html.cart-open .ck-card,html.menu-open .ck-card{display:none}`;   /* 15 Dec 2026: on phones the card covered the cart's Checkout button */
   // Touch screens (iPhone Safari above all): flicker and blank patches while scrolling came from the GPU running out of
   // memory (Jeinna, 7 Nov 2026): frosted-glass blur recomputed on every scrolled frame, drop shadows on the bundle
   // cards' device drawings, and "will-change" left on after the intro animations (one layer per word). Computers keep
