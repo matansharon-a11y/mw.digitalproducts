@@ -319,36 +319,36 @@ export async function addSlugToCart(slug) {
     notice = items().some((i) => i.slug === slug) ? "" : T("This is already included in something in your cart.", "זה כבר כלול במשהו שנמצא בעגלה.");
     openCart(); return;
   }
-  // already theirs (bought, alone or as part of something). Only checked for someone with a saved sign-in, so
-  // visitors who aren't signed in don't load the account code.
-  let signedIn = false;
-  try { signedIn = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch { /* blocked */ }
-  // Capped at 3 seconds (14 Dec 2026): a stalled sign-in check (seen on Mac) left the button doing nothing at all.
-  const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
-  let api = null, user = null;
-  if (signedIn) { try { ({ api, user } = await within(accountUser(), 3000)); } catch { /* go on: add it to the cart */ } }
-  if (user && api) {
-    try {
-      const own = new Set((await within(api.myLibrary(), 3000)).filter((i) => !i.view_only && i.products).map((i) => i.products.slug));
-      if (own.has(slug) || [...own].some((o) => includes(o, slug))) {
-        notice = T("You already have this. Find it in My downloads.", "זה כבר אצלכם. הוא מחכה בעמוד ההורדות שלי.");
-        openCart(); return;
-      }
-    } catch { /* couldn't check: checkout still works, and support can refund a double purchase */ }
-  }
   // it includes things already in the cart: they come out, so nothing is paid twice
   const inside = items().filter((i) => includes(slug, i.slug));
   if (inside.length) {
     save(items().filter((i) => !includes(slug, i.slug)));
     notice = T("Taken out of your cart: this already includes it.", "הוצאנו מהעגלה את מה שכבר כלול כאן.");
   }
-  let r = null;
-  try { r = (await priceList())[slug] || null; } catch { /* offline: add it with its name, the price shows later */ }
+  // In the cart and open at once (15 Dec 2026, Matan on a Mac in Safari: bundle buttons "did nothing"). Before, the
+  // cart waited for the sign-in check, the library and the price list, so on a slow connection a click showed nothing
+  // for seconds. The price comes from the list if it's already here, else the cart fills it in itself (refreshCart).
+  const r = priceRows?.[slug] || null;
   addToCart({
     slug, name: r ? [r.name, r.name_emphasis].filter(Boolean).join(" ") : FALLBACK_NAME[slug] || slug,
     price_cents: r ? r.price_cents : null, currency: r?.currency || "USD", price_ils_cents: r ? r.price_ils_cents : null,
     checkout_url: r?.checkout_url || null, image: COVER[slug] ? IMG + COVER[slug] : null,
   });
+  // Already theirs (bought, alone or as part of something)? Checked afterwards, only for someone with a saved sign-in
+  // (visitors who aren't signed in don't load the account code); if so it comes back out with a note.
+  let signedIn = false;
+  try { signedIn = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch { /* blocked */ }
+  if (!signedIn) return;
+  try {
+    const { api, user } = await within(accountUser(), 5000);
+    if (!user || !api) return;
+    const own = new Set((await within(api.myLibrary(), 5000)).filter((i) => !i.view_only && i.products).map((i) => i.products.slug));
+    if (own.has(slug) || [...own].some((o) => includes(o, slug))) {
+      save([...items().filter((i) => i.slug !== slug), ...inside.filter((i) => !own.has(i.slug))]);
+      notice = T("You already have this. Find it in My downloads.", "זה כבר אצלכם. הוא מחכה בעמוד ההורדות שלי.");
+      render();
+    }
+  } catch { /* couldn't check: checkout still works, and support can refund a double purchase */ }
 }
 
 // ---------------------------------------------------------------- account before checkout (Lemon Squeezy only)
@@ -417,7 +417,7 @@ function nameStep(link, prof) {
 // Dodo Payments (after the switch, 24 Nov 2026): one payment for everything in the cart, every discount code that
 // applies (the sale's and an affiliate's stack), the page in the site's language. The checkout function makes it with
 // the account's email and id; if that fails there's no other link to fall back to.
-async function dodoCheckout(api, prof) {
+async function dodoCheckout(api, prof, guest) {
   const list = items().filter((i) => i.slug);
   if (!list.length) return;
   const codes = [...new Set(list.flatMap((i) => offersFor(i.slug).map((o) => o.code)))];
@@ -427,23 +427,33 @@ async function dodoCheckout(api, prof) {
   try { sessionStorage.setItem("mwp_checkout_at", String(Date.now())); } catch { /* blocked */ }   // My downloads waits for what's new
   try {
     const made = await api.createCheckout({ slugs: list.map((i) => i.slug), discount_codes: codes, source: utm || "",
-      ref: refCode(), vat: isIsraeli() ? "il" : "", lang: he() ? "he" : "en", provider: "dodo", ...pxCheckout() });
+      ref: refCode(), vat: isIsraeli() ? "il" : "", lang: he() ? "he" : "en", provider: "dodo", ...pxCheckout() }, { guest });
     const u = new URL(made?.url || "");
-    if (u.protocol === "https:" && /(^|\.)dodopayments\.com$/.test(u.hostname)) { location.href = u.toString(); return; }
+    if (u.protocol === "https:" && /(^|\.)dodopayments\.com$/.test(u.hostname)) { leaving = true; location.href = u.toString(); return; }
   } catch { /* below */ }
   alert(T("Checkout isn't available right now. Please try again in a minute, or contact support.", "התשלום לא זמין כרגע. נסו שוב בעוד דקה, או פנו לתמיכה."));
 }
 
+let leaving = false;   // set once the payment page is opening
+addEventListener("pageshow", () => { leaving = false; render(); });   // back from the payment page (the browser's back button): Checkout as new
+// A promise with a time limit: a stalled sign-in check (seen in Safari on a Mac, 14 Dec 2026) must never leave a button
+// doing nothing.
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+
 async function goToCheckout(link) {
-  const { api, user } = await accountUser();
+  let api = null, user = null, stuck = false;
+  try { api = await import("./api.js"); } catch { /* below */ }
+  // a sign-in check that doesn't answer in 5 seconds: on as a guest (Dodo takes the email; the order still lands in
+  // the account with that email)
+  if (api) { try { user = await within(api.currentUser(), 5000); } catch { user = null; stuck = true; } }
   // No account before paying (Matan, 14 Dec 2026): guests go straight to Dodo's page, which asks for their email and
   // name; the thank-you page then gives them their files at once. Only Lemon Squeezy (before the switch) still asks
   // for an account first.
   if (!user && !(isDodo() && api)) { showGate(); return; }
-  let prof = null;
-  if (user) { try { prof = await api.myProfile(); } catch { /* the check below asks for it */ } }
+  let prof = null, profOk = false;
+  if (user) { try { prof = await within(api.myProfile(), 5000); profOk = true; } catch { /* no answer: Dodo asks for the name anyway */ } }
   held = false;
-  if (user && !fullName(prof?.name)) {
+  if (user && profOk && !fullName(prof?.name)) {
     if (!document.documentElement.classList.contains("cart-open")) openCart();
     nameStep(link, prof);
     return;
@@ -458,7 +468,7 @@ async function goToCheckout(link) {
     const eid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "");
     try { sessionStorage.setItem("mwp_px_checkout", JSON.stringify({ ...px, eid })); } catch { /* blocked */ }
   }
-  if (isDodo()) { await dodoCheckout(api, prof); return; }
+  if (isDodo()) { await dodoCheckout(api, prof, stuck); return; }
   // Checkout uses the account's email, and carries the account's id: the purchase lands in this account even if
   // they type another email at checkout (checkout-webhook). The visit's utm_source goes along for the reports.
   const url = new URL(link.href, location.href);
@@ -656,7 +666,18 @@ export function initCart() {
     const co = e.target.closest("a[data-checkout]");
     if (co && co.getAttribute("aria-disabled") !== "true") {
       e.preventDefault(); e.stopImmediatePropagation();
-      goToCheckout(co);
+      // Shows it's working at once (15 Dec 2026): making the payment page can take a few seconds, and a button that
+      // seems to do nothing gets clicked again or given up on
+      if (co.dataset.busy) return;
+      co.dataset.busy = "1";
+      const was = co.innerHTML;
+      co.textContent = T("Opening secure checkout…", "פותחים את התשלום המאובטח…");
+      co.setAttribute("aria-busy", "true");
+      goToCheckout(co).finally(() => {
+        if (leaving) return;   // on its way to the payment page
+        delete co.dataset.busy; co.removeAttribute("aria-busy");
+        if (co.isConnected) co.innerHTML = was;
+      });
       return;
     }
     if (e.target.closest("[data-gate-back]")) { held = false; render(); return; }

@@ -222,7 +222,11 @@ async function callFunction(name, body, { auth = false } = {}) {
   const headers = { "content-type": "application/json", apikey: CONFIG.SUPABASE_ANON_KEY };
   if (auth) {
     // auth "optional": the session when there is one, else the public key (guest checkout, 14 Dec 2026)
-    const { data } = await requireClient().auth.getSession();
+    // optional: a session check that doesn't answer in 5 seconds (seen in Safari, 14 Dec 2026) goes on as a guest
+    const ask = requireClient().auth.getSession();
+    const { data } = auth === "optional"
+      ? await Promise.race([ask, new Promise((ok) => setTimeout(() => ok({ data: { session: null } }), 5000))])
+      : await ask;
     if (!data.session && auth !== "optional") throw new ApiError("Please sign in first.", 401);
     headers.authorization = `Bearer ${data.session ? data.session.access_token : CONFIG.SUPABASE_ANON_KEY}`;
   } else {
@@ -259,7 +263,8 @@ export async function myAffiliate() {
 // The ambassador's signed-terms PDF: { url } when ready, { preparing } while it's being made (202).
 export const signedTerms = (receipt) => callFunction("beta", { action: "signed_terms", ...(receipt ? { receipt } : {}) }, { auth: !receipt });
 // The buyer's checkout, made by the shop in English (Lemon Squeezy has no Hebrew and showed Hebrew browsers Bulgarian): { url }
-export const createCheckout = (o) => callFunction("checkout", o, { auth: "optional" });
+// guest: the sign-in check already failed to answer, so don't wait for the session again
+export const createCheckout = (o, { guest = false } = {}) => callFunction("checkout", o, { auth: guest ? false : "optional" });
 // The thank-you page after a guest checkout: { token_hash, email } (a new account, sign in at once), { existing, email }
 // (sign in as usual) or { pending } (the order is still on its way: ask again)
 export const claimPurchase = (payment_id, c) => callFunction("claim", { payment_id, c });
