@@ -794,6 +794,12 @@ def page(folder, lang):
 </main>
 {site_footer(lang)}
 <script src="/assets/js/lib/nav.js" defer></script>
+<script type="module">
+  // The cart starts on its own (15 Dec 2026, as on the home page and the shop): a script that fails elsewhere on the
+  // page (a Safari content blocker, an old browser) can no longer leave the Buy buttons doing nothing.
+  import {{ initCart }} from "/assets/js/lib/cart.js";
+  initCart();
+</script>
 <script type="module" src="/assets/js/pages/product-page.js"></script>
 </body>
 </html>
