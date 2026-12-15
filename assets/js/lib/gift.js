@@ -28,7 +28,9 @@ const buying = () => {
   if (document.documentElement.classList.contains("cart-open")) return true;
   try { return (JSON.parse(localStorage.getItem("mwp_cart") || "[]") || []).length > 0; } catch { return false; }
 };
-const quietPage = () => /^\/(account|thank-you|beta|testers|read|admin|support|legal)(\/|\.html|$)/.test(location.pathname);
+// Opens by itself only on the home page and the shop, English and Hebrew (Matan, 15 Dec 2026): on a product page the
+// reader is usually about to buy, and the pop-up got in their way. The footer's #free-guide link still opens it anywhere.
+const quietPage = () => !/^\/((he\/?)?|index\.html|he\/index\.html|shop(\/|\.html)?(he\/?(index\.html)?)?|shop\/index\.html)$/.test(location.pathname);
 
 let open = false;
 function show() {
