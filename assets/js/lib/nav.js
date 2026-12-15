@@ -146,7 +146,14 @@
 .ck-card .ck-row .ck-btn{flex:1 1 auto}
 @media (max-width:700px){.ck-card{right:16px;left:16px;width:auto;bottom:76px}}
 @media print{.ck-card{display:none!important}}
-html.cart-open .ck-card,html.menu-open .ck-card{display:none}`;   /* 15 Dec 2026: on phones the card covered the cart's Checkout button */
+html.cart-open .ck-card,html.menu-open .ck-card{display:none}
+.ck-chip{display:none}
+.ck-card.ck-min{left:auto;width:auto;padding:0;border:0;background:none;box-shadow:none;bottom:27px}
+.ck-card.ck-min h2,.ck-card.ck-min p,.ck-card.ck-min .ck-row{display:none}
+.ck-card.ck-min .ck-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,175,86,.35);background:#16130F;color:#FEFBF1;font:600 13.5px "Google Sans",sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.ck-card.ck-min .ck-chip:hover{border-color:#F4AF56;color:#F4AF56}
+.ck-chip:focus-visible{outline:3px solid #FEFBF1;outline-offset:2px}
+@media (max-width:700px){.ck-card.ck-min{display:none}}   /* phones: buttons are full width, so no chip at all; Cookie settings stays in the footer */`;   /* 15 Dec 2026: on phones the card covered the cart's Checkout button */
   // Touch screens (iPhone Safari above all): flicker and blank patches while scrolling came from the GPU running out of
   // memory (Jeinna, 7 Nov 2026): frosted-glass blur recomputed on every scrolled frame, drop shadows on the bundle
   // cards' device drawings, and "will-change" left on after the intro animations (one layer per word). Computers keep
@@ -188,9 +195,23 @@ html.nav-scrolled .nav{background:rgba(10,9,8,.95)!important}
       card.setAttribute("data-no-i18n", "");
       card.dir = he() ? "rtl" : "ltr";
       card.lang = he() ? "he" : "en";
-      card.innerHTML = `<h2 id="ck-card-h">${t.title}</h2><p>${t.text}</p><div class="ck-row"><button type="button" class="ck-btn gold" data-ck-accept>${t.accept}</button><button type="button" class="ck-btn line" data-ck-reject>${t.reject}</button><button type="button" class="ck-btn line" data-cookie-settings>${t.custom}</button></div>`;
+      card.innerHTML = `<h2 id="ck-card-h">${t.title}</h2><p>${t.text}</p><div class="ck-row"><button type="button" class="ck-btn gold" data-ck-accept>${t.accept}</button><button type="button" class="ck-btn line" data-ck-reject>${t.reject}</button><button type="button" class="ck-btn line" data-cookie-settings>${t.custom}</button></div><button type="button" class="ck-chip" data-cookie-settings>${t.mTitle}</button>`;
       document.body.append(card);
       requestAnimationFrame(() => requestAnimationFrame(() => card && card.classList.add("on")));
+      // 15 Dec 2026: the full card sat on top of Add to cart buttons on every page, and most visitors from ads never answer
+      // it, so they clicked the card instead of the button. Once they scroll (or after 10 seconds) it shrinks to a small
+      // "Cookie settings" chip beside the accessibility button (on phones it goes, and the footer keeps Cookie settings). Nothing is decided: the Meta Pixel still waits for consent.
+      const y0 = scrollY;
+      const mini = () => { clearTimeout(tm); removeEventListener("scroll", onSc); if (card && !card.contains(document.activeElement)) card.classList.add("ck-min"); };
+      const onSc = () => { if (Math.abs(scrollY - y0) > 120) mini(); };
+      const tm = setTimeout(mini, 10000);
+      // and at once if the card would sit on a buy button on the first screen
+      const cr = card.getBoundingClientRect();
+      if ([...document.querySelectorAll("[data-add-to-cart], .plan a, .plan button")].some((b) => {
+        const r = b.getBoundingClientRect();
+        return r.width && r.left < cr.right && r.right > cr.left && r.top < cr.bottom && r.bottom > cr.top;
+      })) mini();
+      addEventListener("scroll", onSc, { passive: true });
     }
     function closeBox() {
       if (!box) return;

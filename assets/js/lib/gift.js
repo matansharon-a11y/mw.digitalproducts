@@ -22,6 +22,12 @@ const store = {
 const signedIn = () => {
   try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)); } catch { return false; }
 };
+// Someone who has started buying is never interrupted (15 Dec 2026: the pop-up opened over the home page's Add to cart
+// buttons, halfway down the page, and visitors from ads signed up instead of buying).
+const buying = () => {
+  if (document.documentElement.classList.contains("cart-open")) return true;
+  try { return (JSON.parse(localStorage.getItem("mwp_cart") || "[]") || []).length > 0; } catch { return false; }
+};
 const quietPage = () => /^\/(account|thank-you|beta|testers|read|admin|support|legal)(\/|\.html|$)/.test(location.pathname);
 
 let open = false;
@@ -129,16 +135,19 @@ window.addEventListener("hashchange", fromHash);
 fromHash();
 
 if (PREVIEW) show();
-else if (ON && !quietPage() && !signedIn() && !store.get(DONE) && Date.now() - Number(store.get(SEEN) || 0) > EVERY) {
+else if (ON && !quietPage() && !signedIn() && !buying() && !store.get(DONE) && Date.now() - Number(store.get(SEEN) || 0) > EVERY) {
   const start = Date.now();
-  const go = () => { if (Date.now() - start >= 8000) { cleanup(); show(); } };
-  const timer = setTimeout(() => { cleanup(); show(); }, 30000);
+  const auto = () => { cleanup(); if (!buying()) show(); };
+  const go = () => { if (Date.now() - start >= 8000) auto(); };
+  const timer = setTimeout(auto, 30000);
+  const onBuy = (e) => { if (e.target.closest && e.target.closest('[data-add-to-cart], a[href$="#buy"], .plan a, .plan button, [data-cart]')) cleanup(); };
   const onScroll = () => {
     const h = document.documentElement.scrollHeight - innerHeight;
     if (h > 0 && scrollY / h >= 0.5) go();
   };
   const onLeave = (e) => { if (!e.relatedTarget && e.clientY <= 0) go(); };   // desktop: heading for the tab bar
-  const cleanup = () => { clearTimeout(timer); removeEventListener("scroll", onScroll); document.removeEventListener("mouseout", onLeave); };
+  const cleanup = () => { clearTimeout(timer); removeEventListener("scroll", onScroll); document.removeEventListener("mouseout", onLeave); document.removeEventListener("click", onBuy, true); };
   addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("click", onBuy, true);   // a buy click ends the wait: no pop-up on this visit
   if (matchMedia("(pointer: fine)").matches) document.addEventListener("mouseout", onLeave);
 }
