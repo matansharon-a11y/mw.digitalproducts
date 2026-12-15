@@ -18,9 +18,9 @@ a{color:#F4AF56}a:hover{color:#F8D29C}
 .small{font-size:14px;line-height:1.55;color:#9CB1C2;margin:0}
 .head{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;max-width:700px;margin:0 auto}
 /* buttons: one height, one radius */
-.btn,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:64px;font:700 16px/1 Google Sans,sans-serif;text-decoration:none;white-space:nowrap;transition:filter .2s,border-color .2s,transform .2s}
+.btn,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:64px;font:700 16px/1 Google Sans,sans-serif;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
 .btn{background:linear-gradient(90deg,#E4AA7C,#F4AF56);color:#0A0908;box-shadow:0 10px 28px rgba(244,175,86,.22)}
-.btn:hover{color:#0A0908;filter:brightness(1.08);transform:translateY(-1px)}
+.btn:hover{color:#0A0908;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)),linear-gradient(90deg,#E4AA7C,#F4AF56);transform:translateY(-1px)}
 .btn .pr{font-weight:600;opacity:.75}
 .ghost{border:1.5px solid rgba(254,251,241,.4);color:#FEFBF1;font-weight:700;background:rgba(10,9,8,.25)}
 .ghost:hover{color:#FEFBF1;border-color:#FEFBF1}

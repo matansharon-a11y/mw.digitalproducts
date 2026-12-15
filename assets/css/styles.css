@@ -103,12 +103,12 @@ main { flex: 1; }
   background: var(--btn-bg); color: var(--btn-fg); border: 1px solid var(--btn-bd);
   font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.01em; text-transform: none;
   text-decoration: none; white-space: nowrap; box-shadow: 0 10px 28px rgba(244, 175, 86, 0.22);
-  transition: filter var(--t-fast), transform var(--t-fast), border-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+  transition: background var(--t-fast), transform var(--t-fast), border-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
 }
-.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:hover { background: linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)), var(--btn-bg); transform: translateY(-1px); } /* no filter: a hover filter crashed Safari (15 Dec 2026) */
 .btn--accent { /* primary action; same as default, kept for older markup */ }
 .btn--ghost { --btn-bg: transparent; --btn-fg: var(--c-ink); --btn-bd: rgba(254, 251, 241, 0.25); box-shadow: none; }
-.btn--ghost:hover { --btn-bd: #F2A541; --btn-fg: #F2A541; filter: none; }
+.btn--ghost:hover { --btn-bd: #F2A541; --btn-fg: #F2A541; background: var(--btn-bg); }
 .btn--dark { --btn-bg: var(--c-accent); --btn-fg: var(--c-accent-ink); --btn-bd: var(--c-accent); }
 .btn--dark:hover { --btn-bg: var(--c-accent-2); --btn-bd: var(--c-accent-2); }
 .btn--sm { min-height: 40px; padding: 0 var(--s-4); font-size: 0.8125rem; }

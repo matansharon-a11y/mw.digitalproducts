@@ -201,6 +201,7 @@ shop.mw.photography. A static site on GitHub Pages, with Supabase, Make.com and 
 
 ## Touch screens: no flicker (Jeinna, 7 Nov 2026)
 - iPhone Safari flickered and left blank patches while scrolling (the GPU runs out of memory). On touch screens only (`@media (hover:none) and (pointer:coarse)`, `TOUCH_CSS` injected by nav.js on every page): no backdrop-filter anywhere (the scrolled top bar and product bar get a solid background), no drop shadows on the bundle cards' device drawings (`.bx .dv`), no lasting `will-change` on the home page's intro words and story. The accessibility button has its own layer (`translateZ(0)`) so it always paints whole. Don't add backdrop-filter, big filters or permanent will-change for phones.
+- **No `filter` on `:hover` (15 Dec 2026):** the buy buttons' hover `filter: brightness()` crashed Safari's engine (WebKit) on the Photoshop and guides pages after a few Add to cart clicks (4 of 4 runs on /panel/; 0 after the change). Buttons now lighten on hover with a white overlay layer in `background` instead (styles.css, product.css, gift.css, home_base.css, home_presets.css, brand.py). Never use a filter for hover effects.
 
 ## Keys and expiry (Jeinna, 12 Nov 2026)
 - `PERSONALIZE_TOKEN` is now a **classic** GitHub key on Jeinna's account (lululab-ctrl, scope `repo`, one year), made 11 Nov 2026: Matan's fine-grained key "mw.digitalproducts" expired on 12 Nov, and his "website-fixes" key was never the shop's. Fine-grained keys can't be pointed at a repository on another person's account.

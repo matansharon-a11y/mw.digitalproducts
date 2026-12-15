@@ -33,7 +33,7 @@
 .gift__check input { margin-top: 2px; width: 18px; height: 18px; accent-color: #F4AF56; flex: none; }
 .gift__btn { min-height: 50px; margin-top: 4px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
   color: #0A0908; background: linear-gradient(90deg, #E4AA7C, #F4AF56); box-shadow: 0 10px 28px rgba(244, 175, 86, .24); }
-.gift__btn:hover { filter: brightness(1.06); }
+.gift__btn:hover { background: linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)), linear-gradient(90deg,#E4AA7C,#F4AF56); }
 .gift__btn[disabled] { opacity: .55; pointer-events: none; }
 .gift__msg { margin: 0; min-height: 1.2em; font-size: 14px; color: #CDD7DD; }
 .gift__msg.err { color: #F2A0A0; }
