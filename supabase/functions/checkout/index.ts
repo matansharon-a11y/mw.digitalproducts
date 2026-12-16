@@ -21,26 +21,35 @@ Deno.serve(async (req) => {
 
   const db = admin();
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: auth } = await db.auth.getUser(jwt);
-  // Guests can buy (Matan, 14 Dec 2026): no account before paying. Dodo asks for the email and name, and the
-  // thank-you page gives the files at once (claim function). A signed-in buyer still carries their account id.
-  const user = jwt && jwt.split(".").length === 3 ? auth?.user ?? null : null;
-
+  // Everything this needs is asked for at once, not one after another (16 Dec 2026, Jeinna: Checkout took too long):
+  // the sign-in (only when there is one: a guest sends the public key, so there is nothing to check), which provider
+  // takes payments, and the products' Dodo ids.
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const signedIn = jwt.split(".").length === 3 && jwt !== anon;
+  const authP = signedIn ? db.auth.getUser(jwt).then((r) => r.data.user ?? null, () => null) : Promise.resolve(null);
+  const settingP = db.from("shop_settings").select("value").eq("key", "checkout_provider").maybeSingle();
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* checked below */ }
+  const wanted = slugsOf(body);
+  const rowsP = wanted.length
+    ? db.from("products").select("slug, dodo_product_id, dodo_test_product_id").in("slug", wanted)
+    : Promise.resolve({ data: [] as Record<string, unknown>[] });
+  const [authUser, { data: setting }] = await Promise.all([authP, settingP]);
+  // Guests can buy (Matan, 14 Dec 2026): no account before paying. Dodo asks for the email and name, and the
+  // thank-you page gives the files at once (claim function). A signed-in buyer still carries their account id.
+  const user = authUser;
   const source = String(body.source ?? "").slice(0, 64);
   const vat = body.vat === "il" ? "il" : "";
   const ref = String(body.ref ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 32);   // an affiliate's link
 
   // Which provider takes payments now (shop_settings; set to Dodo once Dodo approves the store)
-  const { data: setting } = await db.from("shop_settings").select("value").eq("key", "checkout_provider").maybeSingle();
-  if (setting?.value === "dodo") return dodoCheckout(req, db, body, { source, vat, ref, user });
+  if (setting?.value === "dodo") return dodoCheckout(req, db, body, { source, vat, ref, user }, rowsP);
   if (!user?.email) return fail(req, "Please sign in again.", 401);   // Lemon Squeezy (before the switch) still needs the account
   // Preview before the switch (Jeinna, 26 Nov 2026): the admin alone can try Dodo's checkout with ?pay=dodo on any page
   // (cart.js sends provider "dodo"); everyone else stays on Lemon Squeezy. Test orders unlock nothing except for the admin.
   if (body.provider === "dodo") {
     const { data: adm } = await db.from("admin_allowlist").select("email").eq("email", user.email.toLowerCase()).maybeSingle();
-    if (adm) return dodoCheckout(req, db, body, { source, vat, ref, user });
+    if (adm) return dodoCheckout(req, db, body, { source, vat, ref, user }, rowsP);
   }
 
   // Lemon Squeezy: one product per checkout
@@ -107,18 +116,23 @@ function pxMeta(body: Record<string, unknown>): Record<string, string> {
   return out;
 }
 
+// the products asked for, cleaned (at most 20)
+function slugsOf(body: Record<string, unknown>) {
+  return [...new Set((Array.isArray(body.slugs) ? body.slugs : [body.slug]).map(String))]
+    .filter((x) => /^[a-z0-9-]{1,80}$/.test(x)).slice(0, 20);
+}
+
 async function dodoCheckout(req: Request, db: ReturnType<typeof admin>, body: Record<string, unknown>, o: {
   source: string; vat: string; ref: string; user: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null;
-}) {
+}, rowsP: PromiseLike<{ data: Record<string, unknown>[] | null }>) {
   const key = Deno.env.get("DODO_API_KEY") ?? "";
   if (!key) return fail(req, "Checkout isn't available right now.", 424);
   const test = key.startsWith("dodo_test_");
   const base = test ? "https://test.dodopayments.com" : "https://live.dodopayments.com";
-  const slugs = [...new Set((Array.isArray(body.slugs) ? body.slugs : [body.slug]).map(String))]
-    .filter((x) => /^[a-z0-9-]{1,80}$/.test(x)).slice(0, 20);
+  const slugs = slugsOf(body);
   if (!slugs.length) return fail(req, "Unknown product.", 400);
   const col = test ? "dodo_test_product_id" : "dodo_product_id";
-  const { data: rows } = await db.from("products").select("slug, dodo_product_id, dodo_test_product_id").in("slug", slugs);
+  const { data: rows } = await rowsP;   // asked for at the start, alongside the sign-in
   const ids = slugs.map((x) => String((rows ?? []).find((r) => r.slug === x)?.[col] ?? ""));
   if (ids.some((x) => !x)) return fail(req, "Checkout isn't available right now.", 424);
   const codes = [...new Set((Array.isArray(body.discount_codes) ? body.discount_codes : [body.discount_code]).map(String))]

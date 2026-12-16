@@ -410,6 +410,7 @@ function nameStep(link, prof) {
       form.querySelector(".cn-err").textContent = T("Couldn't save your name. Please try again.", "לא הצלחנו לשמור את השם. נסו שוב.");
       return;
     }
+    ready = null;   // the saved name: read the profile again
     goToCheckout(link);
   });
 }
@@ -435,23 +436,35 @@ async function dodoCheckout(api, prof, guest) {
 }
 
 let leaving = false;   // set once the payment page is opening
-addEventListener("pageshow", () => { leaving = false; render(); });   // back from the payment page (the browser's back button): Checkout as new
+addEventListener("pageshow", () => { leaving = false; ready = null; render(); });   // back from the payment page (the browser's back button): Checkout as new
 // A promise with a time limit: a stalled sign-in check (seen in Safari on a Mac, 14 Dec 2026) must never leave a button
 // doing nothing.
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 
+// What Checkout needs, prepared as soon as the cart opens (16 Dec 2026, Jeinna: "opening secure checkout takes forever"):
+// the api module, who is signed in (read from this browser's session, no round trip) and their profile (one round trip,
+// only when signed in). Checkout then waits only for Dodo. Forgotten when the cart closes, when the page comes back
+// from the payment page, and after the name step saves a name, so it is never stale.
+let ready = null;
+function prepCheckout() {
+  if (!ready) ready = (async () => {
+    let api = null, user = null, stuck = false, prof = null, profOk = false;
+    try { api = await import("./api.js"); } catch { return { api, user, stuck, prof, profOk }; }
+    // a sign-in check that doesn't answer in 5 seconds: on as a guest (Dodo takes the email; the order still lands in
+    // the account with that email)
+    try { user = await within(api.sessionUser(), 5000); } catch { user = null; stuck = true; }
+    if (user) { try { prof = await within(api.myProfile(), 5000); profOk = true; } catch { /* no answer: Dodo asks for the name anyway */ } }
+    return { api, user, stuck, prof, profOk };
+  })();
+  return ready;
+}
+
 async function goToCheckout(link) {
-  let api = null, user = null, stuck = false;
-  try { api = await import("./api.js"); } catch { /* below */ }
-  // a sign-in check that doesn't answer in 5 seconds: on as a guest (Dodo takes the email; the order still lands in
-  // the account with that email)
-  if (api) { try { user = await within(api.currentUser(), 5000); } catch { user = null; stuck = true; } }
+  const { api, user, stuck, prof, profOk } = await prepCheckout();
   // No account before paying (Matan, 14 Dec 2026): guests go straight to Dodo's page, which asks for their email and
   // name; the thank-you page then gives them their files at once. Only Lemon Squeezy (before the switch) still asks
   // for an account first.
   if (!user && !(isDodo() && api)) { showGate(); return; }
-  let prof = null, profOk = false;
-  if (user) { try { prof = await within(api.myProfile(), 5000); profOk = true; } catch { /* no answer: Dodo asks for the name anyway */ } }
   held = false;
   if (user && profOk && !fullName(prof?.name)) {
     if (!document.documentElement.classList.contains("cart-open")) openCart();
@@ -527,9 +540,11 @@ export function openCart() {
   document.querySelector(".cart-panel")?.removeAttribute("inert");
   render();
   refreshCart();
+  prepCheckout();   // ready before Checkout is clicked
   document.querySelector(".cart-x")?.focus();
 }
 function closeCart() {
+  ready = null;   // signed in or out meanwhile: checked again next time
   held = false;   // the next opening shows the cart again
   document.documentElement.classList.remove("cart-open");
   document.querySelector(".cart-panel")?.setAttribute("inert", "");

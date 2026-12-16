@@ -103,6 +103,14 @@ export async function currentUser() {
   return data.user ?? null;
 }
 
+/** The signed-in user from the session kept in this browser: no round trip to the server (it only goes out to renew an
+ *  expired session). For speed only, as at checkout (16 Dec 2026): the functions check the session themselves. */
+export async function sessionUser() {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user ?? null;
+}
+
 export async function sendMagicLink(email, redirectPath = "/account/") {
   const { error } = await requireClient().auth.signInWithOtp({
     email: email.trim().toLowerCase(),
