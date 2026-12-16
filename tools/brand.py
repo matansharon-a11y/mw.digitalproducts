@@ -16,8 +16,8 @@ def gold(html):
 # over each page's own styles). Transparent at the top, frosted glass once you scroll, quiet links with a
 # gold underline, a hairline before the language switch, compact gold call to action.
 NAV_CSS = """
-html .nav{position:sticky;top:0;z-index:40;background:rgba(10,9,8,0);border-bottom:1px solid rgba(254,251,241,0);backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .35s ease,border-color .35s ease,backdrop-filter .35s ease}
-html.nav-scrolled .nav{background:rgba(10,9,8,.66);border-bottom-color:rgba(254,251,241,.08);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px)}
+html .nav{position:sticky;top:0;z-index:40;background:rgba(10,9,8,0);border-bottom:1px solid rgba(254,251,241,0);backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .35s ease,border-color .35s ease}
+html.nav-scrolled .nav{background:rgba(10,9,8,.95);border-bottom-color:rgba(254,251,241,.08)}
 html .nav .wrap{display:flex;align-items:center;justify-content:flex-start;gap:28px;height:64px}
 html [id]{scroll-margin-top:72px}
 
@@ -108,7 +108,7 @@ html[lang=he] .plans .plan .small,html[lang=he] .plans .plan .tagx,html[lang=he]
 # the products in the order you work: shoot, sort, edit, finish (Matan, 24 Oct 2026: one naming pattern in the menu)
 SITE_LINKS = [("/field-guides/", "Photography Guides", "מדריכי צילום"), ("/presets/#plugin", "Lightroom Plugin", "תוסף ללייטרום"),
               ("/presets/#presets", "Presets", "פריסטים"), ("/panel/", "Photoshop Plugin", "תוסף לפוטושופ"),
-              ("/shop/", "Compare", "השוואה"), ("/#bundles", "Bundles", "חבילות"), ("/#about", "About Matan", "על מתן")]
+              ("/shop/#compare", "Compare", "השוואה"), ("/#bundles", "Bundles", "חבילות"), ("/#about", "About Matan", "על מתן")]
 MENU_ICON = ('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" '
              'stroke-linecap="round" aria-hidden="true"><path class="m1" d="M4 8h16"/><path class="m2" d="M4 16h16"/></svg>')
 
@@ -130,7 +130,7 @@ def he_href(href):
 # the main links altogether would make people find things less often (NN/g), so on desktop they stay in view;
 # on phones and tablets the ☰ menu holds them.
 PRIMARY_LINKS = [("/#bundles", "Bundles", "חבילות"), ("/presets/", "Lightroom", "לייטרום"), ("/panel/", "Photoshop Plugin", "תוסף לפוטושופ"),
-                 ("/field-guides/", "Photography Guides", "מדריכי צילום"), ("/shop/", "Compare", "השוואה")]   # bundles first (Matan, 14 Dec 2026)
+                 ("/field-guides/", "Photography Guides", "מדריכי צילום"), ("/shop/#compare", "Compare", "השוואה")]   # bundles first (Matan, 14 Dec 2026)
 
 # The ☰ menu: a side panel in groups. Shop, About, the account, and the social accounts (Jeinna, 25 Oct 2026:
 # Instagram and Facebook from Matan's sites, WhatsApp on +972 53-743-2878).
@@ -140,7 +140,7 @@ MENU_GROUPS = [
                         ("/presets/#presets", "Presets only", "פריסטים בלבד"),
                         ("/panel/", "Photoshop Plugin Panel", "פאנל התוסף לפוטושופ"),
                         ("/field-guides/", "Photography Guides", "מדריכי צילום"),
-                        ("/shop/", "Compare all", "השוואה בין כולם")]),
+                        ("/shop/#compare", "Compare all", "השוואה בין כולם")]),
     (("More", "עוד"), [("/#about", "About Matan", "על מתן"), ("https://mw-phototours.com/en/", "Photo tours in Israel and worldwide", "מסעות צילום בארץ ובעולם"), ("#a11y", "Accessibility", "נגישות")]),   # #a11y opens the accessibility menu (a11y.js)
     (("Your account", "החשבון שלי"), [("/account/", "My downloads", "ההורדות שלי"), ("/account/#orders", "Order history", "היסטוריית הזמנות"),
                                       ("/account/#details", "My details", "הפרטים שלי"), ("/support/", "Help and support", "עזרה ותמיכה")]),

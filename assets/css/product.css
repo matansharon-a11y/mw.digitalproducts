@@ -70,7 +70,7 @@ button{font:inherit;color:inherit}
 @media (max-width:700px){.vf{inset:84px 16px 16px}.hero .wrap{padding-bottom:64px}.hero::before{background:linear-gradient(0deg,#0A0908 8%,rgba(10,9,8,.72) 55%,rgba(10,9,8,.25) 100%)}}
 
 /* ---------- product bar (appears under the header once the hero has scrolled away) ---------- */
-.pbar{position:fixed;left:0;right:0;top:64px;z-index:35;background:rgba(16,14,12,.82);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--line);transform:translateY(-110%);opacity:0;visibility:hidden;transition:transform .45s var(--ease),opacity .3s,visibility 0s .45s}
+.pbar{position:fixed;left:0;right:0;top:64px;z-index:35;background:rgba(16,14,12,.96);border-bottom:1px solid var(--line);transform:translateY(-110%);opacity:0;visibility:hidden;transition:transform .45s var(--ease),opacity .3s,visibility 0s .45s}
 .pbar.on{transform:none;opacity:1;visibility:visible;transition:transform .45s var(--ease),opacity .3s}
 .pbar .wrap{display:flex;align-items:center;gap:28px;height:56px}
 .pbar .nm{font-weight:600;font-size:16px;white-space:nowrap}

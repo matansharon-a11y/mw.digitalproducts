@@ -84,7 +84,7 @@ def _chapter_text(i, c):
 <ul class="st-pts">{lis}</ul>
 <p class="st-works">{devices(c["dev"])}</p>
 <div class="st-acts"><a class="btn" href="#buy" data-add-to-cart="{c["slug"]}">Add to cart <span class="pr">· <span data-price="{c["slug"]}" data-no-i18n></span></span></a><a class="ghost" href="{c["href"]}">{c["cta"]} {ARROW}</a></div>
-<div class="st-mscene"><img class="st-mbg" src="{IMG}{c["img"]}" alt="{c["alt"]}" loading="lazy" style="object-position: {c["pos"]}"><div class="st-mstage" aria-hidden="true" data-no-i18n>{SCENES[i]()}</div></div>
+<div class="st-mscene"><img class="st-mbg" src="{IMG}amb/p-{c["img"].rsplit(".", 1)[0]}.webp" alt="{c["alt"]}" loading="lazy" style="object-position: {c["pos"]}"><div class="st-mstage" aria-hidden="true" data-no-i18n>{SCENES[i]()}</div></div>
 </article>"""
 
 
@@ -98,7 +98,7 @@ STORY = f"""<section class="st-ch" id="shop" aria-label="The collection">
 <div class="st-sticky">
 <div class="st-grid">
 <div class="st-media" aria-hidden="true">
-{"".join(f'<div class="st-mwrap{" st-first" if i == 0 else ""}"><img class="st-mimg" data-i="{i}" src="{IMG}{c["img"]}" alt="" loading="lazy" style="object-position: {c["pos"]}"></div>' for i, c in enumerate(CHAPTERS))}
+{"".join(f'<div class="st-mwrap{" st-first" if i == 0 else ""}"><img class="st-mimg" data-i="{i}" src="{IMG}amb/m-{c["img"].rsplit(".", 1)[0]}.webp" alt="" loading="lazy" style="object-position: {c["pos"]}"></div>' for i, c in enumerate(CHAPTERS))}
 {DEVICES_HTML}
 <div class="st-vf st-vf-sm"><span></span><span></span><span></span><span></span></div>
 <div class="st-count"><span class="st-cur">01</span><span class="st-of">/ 0{len(CHAPTERS)}</span></div>
@@ -261,7 +261,7 @@ html.st-wait .st-l > span,html.st-wait .st-in,html.st-wait .st-hero-img{animatio
   .st-art{display:flex;flex-direction:column}
   /* the product scene, as on desktop: drawn 720 x 540 and scaled to the frame (--ms, set by the script) */
   .st-mscene{display:block;position:relative;order:-1;margin:0 0 26px;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#141210}
-  .st-mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);filter:blur(7px) brightness(.45) saturate(1.2)}
+  .st-mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15)}   /* blurred and darkened in the file itself (amb/p-…, tools/story_ambient.py) */
   .st-mscene::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,rgba(10,9,8,0),rgba(10,9,8,.55));pointer-events:none}
   .st-mstage{position:absolute;left:50%;top:50%;z-index:1;width:720px;height:540px;margin:-270px 0 0 -360px;transform:scale(var(--ms,.45));pointer-events:none}
   .st-mstage .st-dev{inset:0;opacity:1}

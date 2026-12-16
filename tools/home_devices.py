@@ -121,7 +121,7 @@ HTML = '<div class="st-devs" aria-hidden="true" data-no-i18n>' + shoot() + sort(
 
 CSS = """
 /* ---------- landing: product scenes ---------- */
-.st-media::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 60% at 50% 55%,rgba(10,9,8,.45),rgba(10,9,8,.82));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.st-media::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 60% at 50% 55%,rgba(10,9,8,.45),rgba(10,9,8,.82))}   /* the photo under it is blurred in the file (amb/m-…, tools/story_ambient.py): no live backdrop blur */
 .st-devs{position:absolute;inset:0;z-index:2;pointer-events:none}
 .st-dev{position:absolute;inset:88px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;will-change:opacity,transform;perspective:1600px}
 .st-dev:first-child{opacity:1}

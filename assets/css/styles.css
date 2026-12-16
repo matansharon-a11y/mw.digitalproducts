@@ -72,9 +72,7 @@ main { flex: 1; }
 .site-header {
   position: sticky; top: 0; z-index: 50; height: var(--header-h);
   display: flex; align-items: center;
-  background: rgba(10, 9, 8, 0.88);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  background: rgba(10, 9, 8, 0.96);   /* solid, no backdrop blur: it was redone on every scrolled frame (16 Dec 2026) */
   border-bottom: 1px solid var(--c-line);
 }
 .site-header .container { display: flex; align-items: center; gap: var(--s-6); }
