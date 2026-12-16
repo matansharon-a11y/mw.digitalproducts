@@ -104,7 +104,7 @@ STORY = f"""<section class="st-ch" id="shop" aria-label="The collection">
 <div class="st-count"><span class="st-cur">01</span><span class="st-of">/ 0{len(CHAPTERS)}</span></div>
 </div>
 <div class="st-side">
-<div class="st-ambs" aria-hidden="true">{"".join(f'<img class="st-amb" data-i="{i}" src="{IMG}{c["img"]}" alt="">' for i, c in enumerate(CHAPTERS))}</div>
+<div class="st-ambs" aria-hidden="true">{"".join(f'<img class="st-amb" data-i="{i}" src="{IMG}amb/{c["img"].rsplit(".", 1)[0]}.webp" alt="">' for i, c in enumerate(CHAPTERS))}</div>
 <div class="st-ghosts" aria-hidden="true">{"".join(f'<span class="st-ghost" data-i="{i}">0{i + 1}</span>' for i, c in enumerate(CHAPTERS))}</div>
 <div class="st-texts">
 <div class="st-prog" aria-hidden="true">{"".join(f'<span data-i="{i}">{_step(c)}</span>' for i, c in enumerate(CHAPTERS))}</div>
@@ -184,7 +184,7 @@ html.st-wait .st-l > span,html.st-wait .st-in,html.st-wait .st-hero-img{animatio
 .st-side{position:relative;display:flex;align-items:center;padding:96px clamp(40px,6vw,120px) 40px clamp(56px,7vw,128px);overflow:hidden}
 [dir=rtl] .st-side{padding:96px clamp(56px,7vw,128px) 40px clamp(40px,6vw,120px)}
 .st-ambs{position:absolute;inset:-10%;z-index:0;pointer-events:none}
-.st-amb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(70px) saturate(1.4);opacity:0;transform:scale(1.2)}
+.st-amb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.2)}  /* already blurred: tools/story_ambient.py (a live blur(70px) made the page stutter) */
 .st-ghosts{position:absolute;right:-1vw;top:50%;transform:translateY(-58%);z-index:0;pointer-events:none;direction:ltr}
 [dir=rtl] .st-ghosts{right:auto;left:-1vw}
 .st-ghost{position:absolute;right:0;top:0;transform:translateY(-50%);font-size:min(46vh,30vw);line-height:1;font-weight:600;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(254,251,241,.1);opacity:0}

@@ -671,7 +671,7 @@ html.st-wait .st-l > span,html.st-wait .st-in,html.st-wait .st-hero-img{animatio
 .st-side{position:relative;display:flex;align-items:center;padding:96px clamp(40px,6vw,120px) 40px clamp(56px,7vw,128px);overflow:hidden}
 [dir=rtl] .st-side{padding:96px clamp(56px,7vw,128px) 40px clamp(40px,6vw,120px)}
 .st-ambs{position:absolute;inset:-10%;z-index:0;pointer-events:none}
-.st-amb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(70px) saturate(1.4);opacity:0;transform:scale(1.2)}
+.st-amb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.2)}  /* already blurred: tools/story_ambient.py (a live blur(70px) made the page stutter) */
 .st-ghosts{position:absolute;right:-1vw;top:50%;transform:translateY(-58%);z-index:0;pointer-events:none;direction:ltr}
 [dir=rtl] .st-ghosts{right:auto;left:-1vw}
 .st-ghost{position:absolute;right:0;top:0;transform:translateY(-50%);font-size:min(46vh,30vw);line-height:1;font-weight:600;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(254,251,241,.1);opacity:0}
@@ -1020,7 +1020,7 @@ html[lang=he] body,html[lang=he] body *:not(svg):not(svg *),html body [lang=he],
 <div class="st-count"><span class="st-cur">01</span><span class="st-of">/ 04</span></div>
 </div>
 <div class="st-side">
-<div class="st-ambs" aria-hidden="true"><img loading="lazy" class="st-amb" data-i="0" src="assets/pages/img/86b95f1970bb30f72735d73708d9c095.jpg" alt=""><img loading="lazy" class="st-amb" data-i="1" src="assets/pages/img/8cb56471dbe5940badc7a93cad5c8bf1.webp" alt=""><img loading="lazy" class="st-amb" data-i="2" src="assets/pages/img/866c1bdb5cf29c21c1a04f6fc87b03e9.jpg" alt=""><img loading="lazy" class="st-amb" data-i="3" src="assets/pages/img/5275cc7bcd4fb7560d8f7163592e3122.webp" alt=""></div>
+<div class="st-ambs" aria-hidden="true"><img loading="lazy" class="st-amb" data-i="0" src="assets/pages/img/amb/86b95f1970bb30f72735d73708d9c095.webp" alt=""><img loading="lazy" class="st-amb" data-i="1" src="assets/pages/img/amb/8cb56471dbe5940badc7a93cad5c8bf1.webp" alt=""><img loading="lazy" class="st-amb" data-i="2" src="assets/pages/img/amb/866c1bdb5cf29c21c1a04f6fc87b03e9.webp" alt=""><img loading="lazy" class="st-amb" data-i="3" src="assets/pages/img/amb/5275cc7bcd4fb7560d8f7163592e3122.webp" alt=""></div>
 <div class="st-ghosts" aria-hidden="true"><span class="st-ghost" data-i="0">01</span><span class="st-ghost" data-i="1">02</span><span class="st-ghost" data-i="2">03</span><span class="st-ghost" data-i="3">04</span></div>
 <div class="st-texts">
 <div class="st-prog" aria-hidden="true"><span data-i="0"><span class="only-en">Sort</span><span class="only-he" data-no-i18n>מיון</span></span><span data-i="1"><span class="only-en">Edit</span><span class="only-he" data-no-i18n>מראה מוגמר</span></span><span data-i="2"><span class="only-en">Photoshop</span><span class="only-he" data-no-i18n>פוטושופ</span></span><span data-i="3"><span class="only-en">Shoot</span><span class="only-he" data-no-i18n>צילום</span></span></div>
