@@ -137,19 +137,15 @@ window.addEventListener("hashchange", fromHash);
 fromHash();
 
 if (PREVIEW) show();
-else if (ON && !quietPage() && !signedIn() && !buying() && !store.get(DONE) && Date.now() - Number(store.get(SEEN) || 0) > EVERY) {
+// Opens by itself only on a computer with a mouse, and only when the visitor heads for the tab bar (about to leave),
+// never while they read (16 Dec 2026, Jeinna: after 30 seconds it covered the phone's whole screen, the page couldn't
+// scroll and a tap on EN only closed it, so the shop looked frozen). No timer, no scroll trigger, never on phones or tablets.
+else if (ON && !quietPage() && !signedIn() && !buying() && !store.get(DONE) && Date.now() - Number(store.get(SEEN) || 0) > EVERY
+  && matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const start = Date.now();
-  const auto = () => { cleanup(); if (!buying()) show(); };
-  const go = () => { if (Date.now() - start >= 8000) auto(); };
-  const timer = setTimeout(auto, 30000);
   const onBuy = (e) => { if (e.target.closest && e.target.closest('[data-add-to-cart], a[href$="#buy"], .plan a, .plan button, [data-cart]')) cleanup(); };
-  const onScroll = () => {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    if (h > 0 && scrollY / h >= 0.5) go();
-  };
-  const onLeave = (e) => { if (!e.relatedTarget && e.clientY <= 0) go(); };   // desktop: heading for the tab bar
-  const cleanup = () => { clearTimeout(timer); removeEventListener("scroll", onScroll); document.removeEventListener("mouseout", onLeave); document.removeEventListener("click", onBuy, true); };
-  addEventListener("scroll", onScroll, { passive: true });
+  const onLeave = (e) => { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - start >= 8000) { cleanup(); if (!buying()) show(); } };
+  const cleanup = () => { document.removeEventListener("mouseout", onLeave); document.removeEventListener("click", onBuy, true); };
   document.addEventListener("click", onBuy, true);   // a buy click ends the wait: no pop-up on this visit
-  if (matchMedia("(pointer: fine)").matches) document.addEventListener("mouseout", onLeave);
+  document.addEventListener("mouseout", onLeave);
 }
