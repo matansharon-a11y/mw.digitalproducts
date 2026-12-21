@@ -123,6 +123,13 @@ async function load(tries = 3) {
 // The last prices this browser saw: a returning visitor sees prices at once, before the live ones arrive.
 const CACHE = "mwp_prices";
 
+// The browser's own page translation is at work (the same test as machineTranslated() in i18n.js).
+function translating() {
+  const h = document.documentElement;
+  return /\btranslated-(ltr|rtl)\b/.test(h.className) || h.hasAttribute("_msthash")
+    || !!document.querySelector("font[style*='vertical-align'], [_msttexthash], [_msthash]");
+}
+
 export function initPrices() {
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE) || "null");
@@ -130,9 +137,20 @@ export function initPrices() {
   } catch { /* no cache */ }
   load();
   // the sales pages re-render parts of the page, and the home page switches language in place
-  let queued = false;
-  new MutationObserver(() => {
+  // Never while the browser translates the page: translators wrap every text in their own tags, paint() put its own
+  // markup back, and the two took turns forever (21 Dec 2026, the page froze in Edge). A page that keeps repainting
+  // (more than 120 rounds in 2 seconds) stops too.
+  let queued = false, rounds = 0, since = Date.now();
+  const mo = new MutationObserver(() => {
     if (queued) return; queued = true;
-    requestAnimationFrame(() => { queued = false; paint(); });
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["lang"] });
+    requestAnimationFrame(() => {
+      queued = false;
+      if (translating()) { mo.disconnect(); return; }
+      const now = Date.now();
+      if (now - since > 2000) { since = now; rounds = 0; }
+      if (++rounds > 120) { mo.disconnect(); return; }
+      paint();
+    });
+  });
+  mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["lang"] });
 }

@@ -1411,12 +1411,30 @@ export function initI18n() {
   // whole page again (half a second on a phone); what scripts add later is still translated below
   if (!document.documentElement.hasAttribute("data-he-static")) walk(document.body);
   document.documentElement.classList.remove("he-wait");   // Hebrew is in: show the page (see LANG_GUARD)
-  new MutationObserver((records) => {
+  // Text that scripts add later is put into Hebrew here, but never while the browser translates the page (21 Dec 2026,
+  // Jeinna, Edge: "This page isn't responding"): the translator wrote English, this put the Hebrew back, the translator
+  // translated it again, forever. Once a translator is seen, the page is left to it; and a page that keeps answering
+  // its own changes (more than 400 rounds in 2 seconds) stops, whatever the cause.
+  let rounds = 0, since = Date.now();
+  const mo = new MutationObserver((records) => {
+    if (machineTranslated()) { mo.disconnect(); return; }
+    const now = Date.now();
+    if (now - since > 2000) { since = now; rounds = 0; }
+    if (++rounds > 400) { mo.disconnect(); return; }
     for (const r of records) {
       if (r.type === "characterData") walk(r.target);
       else for (const n of r.addedNodes) walk(n);
     }
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
+// The browser's own page translation (Chrome, Edge, Brave's and others' Google or Microsoft translators) is at work.
+export function machineTranslated() {
+  const h = document.documentElement;
+  return /\btranslated-(ltr|rtl)\b/.test(h.className) || h.hasAttribute("_msthash")
+    || !!document.querySelector("font[style*='vertical-align'], [_msttexthash], [_msthash]")
+    || (h.lang !== "" && !/^(he|iw)\b/i.test(h.lang) && document.documentElement.dir === "rtl");
 }
 
 // For the build (tools/he_static.mjs): the same Hebrew the browser puts in, written into the Hebrew pages ahead of time.
