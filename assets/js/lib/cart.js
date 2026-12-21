@@ -32,7 +32,7 @@ const CSS = `
 .nav-ico .count[hidden]{display:none}
 .cart-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90}
 .cart-panel{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100vw);background:#141210;color:#FEFBF1;border-inline-start:1px solid rgba(156,177,194,.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s cubic-bezier(.16,1,.3,1);z-index:91;}
-[dir=rtl] .cart-panel{transform:translateX(-100%)}
+[dir=rtl] .cart-panel{left:auto;right:0;border-inline-start:0;border-inline-end:1px solid rgba(156,177,194,.18)}
 .cart-open .cart-scrim{opacity:1;pointer-events:auto}
 .cart-open .cart-panel{transform:none}
 .cart-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid rgba(156,177,194,.15)}
