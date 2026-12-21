@@ -19,7 +19,7 @@ import home_fx, home_story
 import bundle_cards
 from reviews_section import section as reviews_section
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(__file__))
-from brand import NAV_CSS, FONTS, SITE_CSS, site_links, menu_button, site_footer, use_webp, BRAND, ICONS, LANG_GUARD, launch_block, LAUNCH_CSS
+from brand import NAV_CSS, FONTS, SITE_CSS, site_links, menu_button, site_footer, use_webp, BRAND, ICONS, LANG_GUARD, HASH_GUARD, launch_block, LAUNCH_CSS
 CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2A541" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>'
 EXT = '<svg class="ext" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
 ARROW = '<svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -185,7 +185,7 @@ html = f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <script>try{{if(localStorage.getItem("mwp_lang")==="he")location.replace("/he/"+location.search+location.hash)}}catch(e){{}}</script>
-{LANG_GUARD}
+{LANG_GUARD}{HASH_GUARD}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lightroom Presets, Photoshop Plugin &amp; Photography Guides · MWP</title>
 <meta name="description" content="Pro editing in a few clicks: Lightroom presets, plugins for Lightroom Classic and Photoshop, and photography guides by photographer Matan Wild.">

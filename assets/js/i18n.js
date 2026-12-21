@@ -125,6 +125,10 @@ const HE = {
   // English copy pass, 24 Oct 2026: new English lines keep the approved Hebrew
   "Buy together.": "קונים יחד,",
   "Pay less.": "משלמים פחות.",
+  // the comparison's heading on the shop (21 Dec 2026, draft for Matan)
+  "Side by side.": "זה לצד זה.",
+  "All four.": "כל הארבעה.",
+  "What each tool does, where it works and what you get.": "מה כל כלי עושה, איפה הוא עובד ומה מקבלים.",
   "Every bundle costs less than buying its parts separately.": "כל חבילה זולה יותר מקנייה של המוצרים בנפרד.",
   "Yes. I built a": "כן. ה",
   "(version 13 or newer) that culls, organises, edits and exports a whole shoot. It comes with MWP Presets, in one purchase.": "שפיתחתי (לייטרום קלאסיק 13 ומעלה) ממיין, מארגן, עורך ומייצא צילומים שלמים, מהמיון ועד הפרסום. הוא מגיע עם הפריסטים של MWP, ברכישה אחת.",

@@ -355,6 +355,19 @@ LANG_GUARD = ('<script>try{if(localStorage.getItem("mwp_lang")==="he"){var d=doc
               '<style>html.he-wait body{visibility:hidden}</style>')
 
 
+# A link to a section of a page (/shop/#compare, /#bundles): the browser painted the page from the top while it was
+# still loading, then jumped once the section arrived (Jeinna, 21 Dec 2026: "jumps to somewhere first before going to
+# compare"). The page stays hidden until its HTML and styles are in, then opens straight at the section (1.5 s at most).
+# Only plain #section addresses: sign-in links carry #access_token=… and are left alone.
+HASH_GUARD = ('<script>(function(){var h=location.hash,d=document.documentElement;if(!/^#[A-Za-z][\\w-]*$/.test(h))return;'
+              'd.classList.add("hash-wait");var done=0;function go(){if(done)return;done=1;'
+              'var e=document.getElementById(h.slice(1));if(e)e.scrollIntoView();d.classList.remove("hash-wait")}'
+              'function ready(){var l=[].filter.call(document.querySelectorAll("link[rel=stylesheet]"),function(x){return !x.sheet}),n=l.length;'
+              'if(!n)return go();l.forEach(function(x){x.addEventListener("load",function(){--n||go()});x.addEventListener("error",function(){--n||go()})})}'
+              'document.readyState==="loading"?document.addEventListener("DOMContentLoaded",ready):ready();setTimeout(go,1500)})()</script>'
+              '<style>html.hash-wait body{visibility:hidden}</style>')
+
+
 # ---------------------------------------------------------------- launch offer (Matan, 24 Oct 2026); titled "November Sale" since 30 Oct 2026 (Jeinna)
 # The bundles sell at launch prices until this moment (Israel time). The block shows a live countdown and hides
 # itself when the time is up; after that, change the prices (new migration or the admin) and Lemon Squeezy.

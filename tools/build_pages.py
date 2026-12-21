@@ -3,7 +3,7 @@ import json, re, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from reviews_section import section as reviews_section
 import bundle_cards
-from brand import FONTS, NAV_CSS, SITE_CSS, site_links, menu_button, site_footer, BRAND, ICONS, LANG_GUARD, launch_block, SINGLE_GUIDES_LIVE, NAGISHNA_SRC, devices, PAY_BADGES, DODO_BADGES
+from brand import FONTS, NAV_CSS, SITE_CSS, site_links, menu_button, site_footer, BRAND, ICONS, LANG_GUARD, HASH_GUARD, launch_block, SINGLE_GUIDES_LIVE, NAGISHNA_SRC, devices, PAY_BADGES, DODO_BADGES
 ROOT = sys.argv[1]
 SITE = "https://shop.mw.photography"
 
@@ -26,7 +26,7 @@ def head(title, desc, path, extra="", early=""):
 <html lang="en" dir="ltr" class="no-js">
 <head>
   <meta charset="utf-8">{early}
-  {LANG_GUARD}
+  {LANG_GUARD}{HASH_GUARD}
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content="{desc}">
@@ -280,7 +280,7 @@ def _quick():
                 f'<span class="sq-price"><span data-price="{d["slug"]}" data-no-i18n>$0.00</span></span>'
                 f'<a class="btn sq-buy" href="#buy" data-add-to-cart="{d["slug"]}">Add to cart</a></li>')
     return ('<ul class="sq" aria-label="Buy a product">' + "".join(row(d) for d in PRODUCTS) + "</ul>"
-            '<p class="sq-more"><a class="link" href="#bundles"><a class="link" href="#compare">Compare all four</a></p>')
+            '<p class="sq-more"><a class="link" href="#compare">Compare all four</a></p>')
 
 
 def _itemlist():
@@ -316,8 +316,11 @@ page("shop.html", "Compare Lightroom Presets, Plugins &amp; Guides · MWP Shop",
       {_quick()}
     </div>
   </section>
-  <section class="section--tight sp-top" id="compare" aria-labelledby="shop-title">
+  <section class="section--tight sp-top sp-cmp" id="compare" aria-labelledby="compare-h">
     <div class="container">
+      <p class="kick">Compare</p>
+      <h2 class="display sp-h2" id="compare-h">Side by side. <span class="grad">All four.</span></h2>
+      <p class="lead">What each tool does, where it works and what you get.</p>
       <p class="sp-swipe">Swipe the table to see all four.</p>
       {_compare()}
       <ul class="sp-trust"><li>Instant download</li><li><a href="/support/#secure-checkout">Secure checkout</a></li><li>Free updates</li><li>Help or a refund within 14 days</li></ul>
