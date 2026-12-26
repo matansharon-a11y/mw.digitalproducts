@@ -1495,7 +1495,7 @@ const reviewCols = [
   { label: "Product", value: (r) => REVIEW_PRODUCT[r.product] || r.product },
   { label: "Rating", value: (r) => `${r.rating} / 5` },
   { label: "Review", wrap: true, value: (r) => r.body },
-  { label: "How they got it", value: (r) => (r.basis === "bought" ? "Bought" : "Free (ambassador, tester or affiliate)") },
+  { label: "Shown as", value: (r) => ({ bought: "Verified buyer", ambassador: "MWP Ambassador", affiliate: "MWP Affiliate", tester: "MWP Tester", invited: "Invited by MWP" }[r.basis] || r.basis) },
   { label: "Name shown", value: (r) => ({ full: "Full name", first: "First name", none: "No name" }[r.show_name] || r.show_name) },
   { label: "Status", value: (r) => REVIEW_STATUS[r.status] || r.status },
   { label: "", value: () => "", html: (r) => `<span class="row">${r.status !== "approved" ? `<button class="btn btn--sm" type="button" data-review="${esc(r.id)}" data-to="approved">Approve</button>` : ""}${r.status !== "hidden" ? `<button class="btn btn--sm btn--ghost" type="button" data-review="${esc(r.id)}" data-to="hidden">${r.status === "approved" ? "Take off the shop" : "Hide"}</button>` : ""}</span>` },

@@ -1,7 +1,7 @@
 -- Written reviews from people who really have the product (26 Dec 2026).
 -- Someone signed in with a product in My downloads writes a rating and a few lines. Nothing shows on the shop
--- until the admin approves it. Each review says how the person got the product: bought it, or received it free
--- (ambassador, tester, affiliate). Never entered by hand for someone else: there is no way to add one except
+-- until the admin approves it. Each review says who wrote it: a buyer, an MWP ambassador, affiliate or tester, or
+-- someone MWP invited (given access another way). Never entered by hand for someone else: there is no way to add one except
 -- as the signed-in owner.
 
 create table if not exists public.product_reviews (
@@ -12,7 +12,7 @@ create table if not exists public.product_reviews (
   body        text not null check (char_length(body) between 20 and 1200),
   show_name   text not null default 'first' check (show_name in ('full', 'first', 'none')),
   lang        text not null default 'en' check (lang in ('en', 'he')),
-  basis       text not null check (basis in ('bought', 'free')),
+  basis       text not null check (basis in ('bought', 'ambassador', 'affiliate', 'tester', 'invited')),
   status      text not null default 'new' check (status in ('new', 'approved', 'hidden')),
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
@@ -31,6 +31,17 @@ language sql immutable set search_path = public as $$
     when p_slug = 'mwp-field-guides' or p_slug like 'field-guide-%' then 'guides'
   end;
 $$;
+
+-- who a person is to MWP when they didn't buy the product: shown beside their review
+create or replace function public.review_role(p_customer uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select case
+    when exists (select 1 from public.beta_members b where b.customer_id = p_customer) then 'ambassador'
+    when exists (select 1 from public.affiliates a where a.customer_id = p_customer and a.accepted_at is not null) then 'affiliate'
+    when exists (select 1 from public.testers t where t.customer_id = p_customer) then 'tester'
+    else 'invited' end;
+$$;
+revoke all on function public.review_role(uuid) from public, anon, authenticated;
 
 -- the caller's own customer record(s): linked login or the same confirmed email (as my_orders)
 create or replace function public.my_customer_ids() returns setof uuid
@@ -57,7 +68,7 @@ language sql stable security definer set search_path = public as $$
      group by 1, 2
   )
   select coalesce(jsonb_agg(jsonb_build_object(
-           'product', own.product, 'basis', case when own.bought then 'bought' else 'free' end,
+           'product', own.product, 'basis', case when own.bought then 'bought' else public.review_role(own.customer_id) end,
            'rating', r.rating, 'body', r.body, 'show_name', r.show_name, 'status', r.status)
            order by array_position(array['plugin', 'presets', 'panel', 'guides'], own.product)), '[]'::jsonb)
     from own
@@ -90,7 +101,7 @@ begin
   if cid is null then raise exception 'This product isn''t in your downloads.' using errcode = '42501'; end if;
   insert into public.product_reviews (customer_id, product, rating, body, show_name, lang, basis)
   values (cid, p_product, p_rating, txt, case when p_show_name in ('full', 'first', 'none') then p_show_name else 'first' end,
-          case when p_lang = 'he' then 'he' else 'en' end, case when was_bought then 'bought' else 'free' end)
+          case when p_lang = 'he' then 'he' else 'en' end, case when was_bought then 'bought' else public.review_role(cid) end)
   on conflict (customer_id, product) do update
      set rating = excluded.rating, body = excluded.body, show_name = excluded.show_name, lang = excluded.lang,
          basis = excluded.basis, status = 'new', decided_at = null, updated_at = now();

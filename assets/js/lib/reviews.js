@@ -9,10 +9,10 @@ import { CONFIG } from "../config.js";
 const he = document.documentElement.lang === "he";
 const L = he
   ? { open: "הגדלת הביקורת", read: "לקריאה במלואה", close: "סגירה", prev: "הקודמת", next: "הבאה", of: "מתוך",
-      bought: "רכישה מאומתת", free: "המוצר התקבל בחינם", stars: "מתוך 5",
+      by: { bought: "רכישה מאומתת", ambassador: "תוכנית השגרירים של MWP", affiliate: "תוכנית השותפים של MWP", tester: "קבוצת הבודקים של MWP", invited: "בהזמנת MWP" }, stars: "מתוך 5",
       ph: "דוגמה לעיצוב", phs: "כאן יופיע צילום מסך של ביקורת אמיתית", dialog: "ביקורת של לקוח" }
   : { open: "Enlarge this review", read: "Read it all", close: "Close", prev: "Previous", next: "Next", of: "of",
-      bought: "Verified buyer", free: "Received the product free", stars: "out of 5",
+      by: { bought: "Verified buyer", ambassador: "MWP Ambassador", affiliate: "MWP Affiliate", tester: "MWP Tester", invited: "Invited by MWP" }, stars: "out of 5",
       ph: "Design placeholder", phs: "A real review screenshot goes here", dialog: "Customer review" };
 const NAME = {
   presets: ["MWP Presets", "הפריסטים של MWP"], plugin: ["Lightroom Classic Plugin", "התוסף ללייטרום קלאסיק"],
@@ -33,7 +33,7 @@ function written(r, i) {
   const n = Math.max(1, Math.min(5, Number(r.rating) || 0));
   return `<figure class="rv-card rv-text" role="listitem" data-products="${esc(r.product)}" style="--i:${i % 6}"${r.lang ? ` lang="${esc(r.lang)}" dir="${r.lang === "he" ? "rtl" : "ltr"}"` : ""}>
 <blockquote class="rv-quote"><span class="rv-stars" role="img" aria-label="${n} ${L.stars}"><b>${"★".repeat(n)}</b>${"★".repeat(5 - n)}</span><p>${esc(r.body)}</p></blockquote>
-<figcaption>${r.name ? `<span class="rv-who">${esc(r.name)}</span>` : ""}<span class="rv-prod">${esc(name(r.product))}</span><span class="rv-src">${r.basis === "bought" ? L.bought : L.free}</span></figcaption></figure>`;
+<figcaption>${r.name ? `<span class="rv-who">${esc(r.name)}</span>` : ""}<span class="rv-prod">${esc(name(r.product))}</span><span class="rv-src">${L.by[r.basis] || L.by.invited}</span></figcaption></figure>`;
 }
 
 function card(r, i) {
