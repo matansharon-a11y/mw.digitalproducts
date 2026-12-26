@@ -1,6 +1,6 @@
 // My downloads: magic-link sign-in, then the customer's library with secure download buttons.
 import { initChrome, toast } from "../lib/ui.js";
-import { supabase, currentUser, sendMagicLink, signOut, signInWithPassword, signUpWithPassword, sendPasswordReset, updatePassword, myProfile, saveMyProfile, myLibrary, myExtras, myOrders, requestDownload, signedTerms, sendFeedback, myAffiliate, panelDevices, removePanelDevice, guideDevices, removeGuideDevice, mediaUrl, esc, shortDate } from "../lib/api.js";
+import { supabase, currentUser, sendMagicLink, signOut, signInWithPassword, signUpWithPassword, sendPasswordReset, updatePassword, myProfile, saveMyProfile, myLibrary, myExtras, myOrders, requestDownload, signedTerms, sendFeedback, myReviews, saveMyReview, myAffiliate, panelDevices, removePanelDevice, guideDevices, removeGuideDevice, mediaUrl, esc, shortDate } from "../lib/api.js";
 import { EMAIL_RE, setBusy, setStatus } from "./shared-forms.js";
 import { countLabel } from "../lib/catalog.js";
 
@@ -292,6 +292,7 @@ async function showLibrary(user) {
     showSignedTerms();
     showOrders();
     showAffiliate();
+    showReview();
     // ambassadors and testers (their Field Guides are read online) can send feedback to the team
     document.getElementById("feedback").hidden = !items.some((i) => i.view_only);
     // ambassadors and testers didn't pay: no "Instant download after payment" bar for them
@@ -320,6 +321,59 @@ feedbackForm?.addEventListener("submit", async (e) => {
   } catch (err) {
     status.textContent = err.message; status.dataset.state = "error";
   } finally { btn.disabled = false; }
+});
+
+// ---------------------------------------------------------------- Write a review (owners only; shown on the shop after the admin approves it)
+const reviewForm = document.getElementById("review-form");
+const REVIEW_NAMES = { plugin: ["Lightroom Classic Plugin", "התוסף ללייטרום קלאסיק"], presets: ["MWP Presets", "הפריסטים של MWP"],
+  panel: ["MWP Photoshop Plugin Panel", "פאנל התוסף לפוטושופ של MWP"], guides: ["MWP Field Guides", "מדריכי השטח של MWP"] };
+let myReviewRows = [];
+function paintReview() {
+  const he = document.documentElement.lang === "he";
+  const f = reviewForm.elements;
+  const r = myReviewRows.find((x) => x.product === f.product.value);
+  if (!r) return;
+  f.body.value = r.body || "";
+  f.show_name.value = r.show_name || "first";
+  reviewForm.querySelectorAll("input[name=rating]").forEach((i) => { i.checked = Number(i.value) === r.rating; });
+  const status = reviewForm.querySelector(".form-status");
+  status.dataset.state = r.status === "approved" ? "ok" : "";
+  status.textContent = r.status === "approved" ? (he ? "הביקורת שלכם מופיעה בחנות. תודה!" : "Your review is on the shop. Thank you!")
+    : r.status === "new" ? (he ? "קיבלנו. היא תופיע בחנות אחרי שנקרא אותה." : "We have it. It appears on the shop once we've read it.") : "";
+  reviewForm.querySelector("button[type=submit]").textContent = r.status ? (he ? "עדכון הביקורת" : "Update review") : (he ? "שליחת הביקורת" : "Send review");
+}
+async function showReview() {
+  const box = document.getElementById("review");
+  if (!box || !reviewForm) return;
+  try { myReviewRows = await myReviews(); } catch { myReviewRows = []; }
+  if (!myReviewRows.length) { box.hidden = true; return; }
+  const he = document.documentElement.lang === "he";
+  const sel = reviewForm.elements.product, keep = sel.value;
+  sel.innerHTML = myReviewRows.map((r) => `<option value="${esc(r.product)}">${esc((REVIEW_NAMES[r.product] || [r.product, r.product])[he ? 1 : 0])}</option>`).join("");
+  if (myReviewRows.some((r) => r.product === keep)) sel.value = keep;
+  paintReview();
+  box.hidden = false;
+  if (location.hash === "#review") box.scrollIntoView({ block: "start" });
+}
+reviewForm?.elements.product.addEventListener("change", paintReview);
+reviewForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const he = document.documentElement.lang === "he";
+  const f = reviewForm.elements;
+  const status = reviewForm.querySelector(".form-status");
+  const say = (t, state = "error") => { status.textContent = t; status.dataset.state = state; };
+  const rating = Number(reviewForm.querySelector("input[name=rating]:checked")?.value || 0);
+  const body = f.body.value.trim();
+  if (!rating) return say(he ? "נא לבחור דירוג." : "Please choose a rating.");
+  if (body.length < 20) return say(he ? "נא לכתוב קצת יותר (20 תווים לפחות)." : "Please write a little more (at least 20 characters).");
+  const btn = reviewForm.querySelector("button[type=submit]");
+  btn.disabled = true;
+  say(he ? "שולחים…" : "Sending…", "");
+  try {
+    await saveMyReview({ product: f.product.value, rating, body, show_name: f.show_name.value, lang: he ? "he" : "en" });
+    await showReview();
+    say(he ? "תודה! היא תופיע בחנות אחרי שנקרא אותה." : "Thank you! It appears on the shop once we've read it.", "ok");
+  } catch (err) { say(err.message); } finally { btn.disabled = false; }
 });
 
 // ---------------------------------------------------------------- My details

@@ -269,6 +269,16 @@ export async function myAffiliate() {
   return data || null;
 }
 // The ambassador's signed-terms PDF: { url } when ready, { preparing } while it's being made (202).
+// Written reviews (migration 20261226000002): only for products in the signed-in person's own downloads
+export async function myReviews() {
+  const { data, error } = await requireClient().rpc("my_reviews");
+  if (error) throw new ApiError(error.message);
+  return data || [];
+}
+export async function saveMyReview({ product, rating, body, show_name, lang }) {
+  const { error } = await requireClient().rpc("save_my_review", { p_product: product, p_rating: rating, p_body: body, p_show_name: show_name, p_lang: lang });
+  if (error) throw new ApiError(error.message);
+}
 export const signedTerms = (receipt) => callFunction("beta", { action: "signed_terms", ...(receipt ? { receipt } : {}) }, { auth: !receipt });
 // The buyer's checkout, made by the shop in English (Lemon Squeezy has no Hebrew and showed Hebrew browsers Bulgarian): { url }
 // guest: the sign-in check already failed to answer, so don't wait for the session again

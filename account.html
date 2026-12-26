@@ -213,6 +213,12 @@ html[lang=he] .tuts-h{letter-spacing:.04em}
 .details-grid .field--full{grid-column:1/-1}
 .details-box .input[readonly]{color:#9CB1C2;background:transparent}
 #feedback textarea.input{height:auto;min-height:130px;padding:14px 16px;line-height:1.5;resize:vertical}
+#review textarea.input{height:auto;min-height:130px;padding:14px 16px;line-height:1.5;resize:vertical}
+.rvw-stars{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;direction:ltr;gap:2px}
+.rvw-stars input{position:absolute;opacity:0;width:1px;height:1px}
+.rvw-stars label{padding:2px 4px;font-size:30px;line-height:1;color:rgba(254,251,241,.22);cursor:pointer}
+.rvw-stars input:checked ~ label,.rvw-stars label:hover,.rvw-stars label:hover ~ label{color:#F4AF56}
+.rvw-stars input:focus-visible + label{outline:2px solid #F4AF56;outline-offset:2px;border-radius:6px}
 .details-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
 .details-actions .form-status{margin:0}
 @media (max-width:820px){.details-box{padding:22px}.details-grid{grid-template-columns:minmax(0,1fr)}}
@@ -336,6 +342,20 @@ html[lang=he] body,html[lang=he] body *:not(svg):not(svg *),html body [lang=he],
           <p class="meta">The signed copy of the terms you accepted, as a PDF.</p></div>
           <button class="btn btn--ghost btn--sm" type="button" id="terms-dl">Download PDF</button>
         </section>
+        <section class="details-box" id="review" aria-labelledby="rvw-h" hidden>
+          <div><h2 class="h3" id="rvw-h">Write a review</h2>
+          <p class="meta">Tell other photographers how it works for you. We read every review before it appears on the shop.</p></div>
+          <form class="form" id="review-form" novalidate>
+            <div class="details-grid">
+            <div class="field"><label for="rvw-product">Product</label><select class="input" id="rvw-product" name="product" data-no-i18n></select></div>
+            <div class="field"><label for="rvw-name">Show my name as</label><select class="input" id="rvw-name" name="show_name"><option value="first">First name only</option><option value="full">Full name</option><option value="none">No name</option></select></div>
+            <div class="field field--full"><label id="rvw-stars-l">Your rating</label><div class="rvw-stars" role="radiogroup" aria-labelledby="rvw-stars-l">
+              <input type="radio" name="rating" id="rvw-5" value="5"><label for="rvw-5" aria-label="5" data-no-i18n>★</label><input type="radio" name="rating" id="rvw-4" value="4"><label for="rvw-4" aria-label="4" data-no-i18n>★</label><input type="radio" name="rating" id="rvw-3" value="3"><label for="rvw-3" aria-label="3" data-no-i18n>★</label><input type="radio" name="rating" id="rvw-2" value="2"><label for="rvw-2" aria-label="2" data-no-i18n>★</label><input type="radio" name="rating" id="rvw-1" value="1"><label for="rvw-1" aria-label="1" data-no-i18n>★</label></div></div>
+            <div class="field field--full"><label for="rvw-body">Your review</label><textarea class="input" id="rvw-body" name="body" rows="5" maxlength="1200" placeholder="What changed in your editing? What do you use most?"></textarea></div>
+            </div>
+            <div class="details-actions"><button class="btn" type="submit">Send review</button><p class="form-status" role="status"></p></div>
+          </form>
+        </section>
         <section class="details-box" id="feedback" aria-labelledby="fb-h" hidden>
           <div><h2 class="h3" id="fb-h">Send us feedback</h2>
           <p class="meta">Found a bug, have an idea, or something to report? It goes straight to our team.</p></div>
@@ -380,6 +400,6 @@ html[lang=he] body,html[lang=he] body *:not(svg):not(svg *),html body [lang=he],
 </div>
 </footer>
 <script type="module">import { initCart } from "./assets/js/lib/cart.js"; initCart();</script>
-<script type="module" src="assets/js/pages/account.js?v=919b90da"></script>
+<script type="module" src="assets/js/pages/account.js?v=34393384"></script>
 </body>
 </html>

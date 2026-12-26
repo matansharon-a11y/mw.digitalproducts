@@ -52,6 +52,6 @@ def section(lang="en", product=None, featured=False, filters=False, cls=None):
 <div class="{c["head"]} rv-head"><p class="{c["kick"]}">{t["kick"]}</p><h2 class="{c["h2"]}" id="reviews-h">{t["h"][0]} <span class="{c["grad"]}">{t["h"][1]}</span></h2><p class="{c["lead"]}">{lead}</p></div>
 {chips}<div class="rv-grid" role="list"></div>
 <p class="rv-tap">{t["tap"]}</p>
-<div class="rv-foot">{more}<a class="rv-send" href="/support/">{t["send"]}</a></div>
+<div class="rv-foot">{more}<a class="rv-send" href="/account/#review">{t["send"]}</a></div>
 </div>
 </section>'''

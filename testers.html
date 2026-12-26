@@ -211,6 +211,12 @@ html[lang=he] .tuts-h{letter-spacing:.04em}
 .details-grid .field--full{grid-column:1/-1}
 .details-box .input[readonly]{color:#9CB1C2;background:transparent}
 #feedback textarea.input{height:auto;min-height:130px;padding:14px 16px;line-height:1.5;resize:vertical}
+#review textarea.input{height:auto;min-height:130px;padding:14px 16px;line-height:1.5;resize:vertical}
+.rvw-stars{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;direction:ltr;gap:2px}
+.rvw-stars input{position:absolute;opacity:0;width:1px;height:1px}
+.rvw-stars label{padding:2px 4px;font-size:30px;line-height:1;color:rgba(254,251,241,.22);cursor:pointer}
+.rvw-stars input:checked ~ label,.rvw-stars label:hover,.rvw-stars label:hover ~ label{color:#F4AF56}
+.rvw-stars input:focus-visible + label{outline:2px solid #F4AF56;outline-offset:2px;border-radius:6px}
 .details-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
 .details-actions .form-status{margin:0}
 @media (max-width:820px){.details-box{padding:22px}.details-grid{grid-template-columns:minmax(0,1fr)}}
@@ -309,6 +315,6 @@ html[lang=he] body,html[lang=he] body *:not(svg):not(svg *),html body [lang=he],
 </div>
 </footer>
 <script type="module">import { initCart } from "./assets/js/lib/cart.js"; initCart();</script>
-<script type="module" src="assets/js/pages/testers.js?v=804d12bd"></script>
+<script type="module" src="assets/js/pages/testers.js?v=2c7be262"></script>
 </body>
 </html>

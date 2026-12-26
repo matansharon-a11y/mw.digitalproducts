@@ -4,11 +4,15 @@
 // Screenshots keep their own shape: a masonry of whole images; very tall ones are shown to a set height with a
 // "Read it all" fade, and every one opens full size in a viewer (arrows, swipe, Esc).
 
+import { CONFIG } from "../config.js";
+
 const he = document.documentElement.lang === "he";
 const L = he
   ? { open: "הגדלת הביקורת", read: "לקריאה במלואה", close: "סגירה", prev: "הקודמת", next: "הבאה", of: "מתוך",
+      bought: "רכישה מאומתת", free: "המוצר התקבל בחינם", stars: "מתוך 5",
       ph: "דוגמה לעיצוב", phs: "כאן יופיע צילום מסך של ביקורת אמיתית", dialog: "ביקורת של לקוח" }
   : { open: "Enlarge this review", read: "Read it all", close: "Close", prev: "Previous", next: "Next", of: "of",
+      bought: "Verified buyer", free: "Received the product free", stars: "out of 5",
       ph: "Design placeholder", phs: "A real review screenshot goes here", dialog: "Customer review" };
 const NAME = {
   presets: ["MWP Presets", "הפריסטים של MWP"], plugin: ["Lightroom Classic Plugin", "התוסף ללייטרום קלאסיק"],
@@ -24,7 +28,16 @@ const PREVIEW = [[9, 19.5, "presets"], [4, 3, "panel"], [1, 1, "guides"], [16, 9
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// a written review from someone who has the product (My downloads → Write a review; approved in the admin)
+function written(r, i) {
+  const n = Math.max(1, Math.min(5, Number(r.rating) || 0));
+  return `<figure class="rv-card rv-text" role="listitem" data-products="${esc(r.product)}" style="--i:${i % 6}"${r.lang ? ` lang="${esc(r.lang)}" dir="${r.lang === "he" ? "rtl" : "ltr"}"` : ""}>
+<blockquote class="rv-quote"><span class="rv-stars" role="img" aria-label="${n} ${L.stars}"><b>${"★".repeat(n)}</b>${"★".repeat(5 - n)}</span><p>${esc(r.body)}</p></blockquote>
+<figcaption>${r.name ? `<span class="rv-who">${esc(r.name)}</span>` : ""}<span class="rv-prod">${esc(name(r.product))}</span><span class="rv-src">${r.basis === "bought" ? L.bought : L.free}</span></figcaption></figure>`;
+}
+
 function card(r, i) {
+  if (r.body) return written(r, i);
   const ratio = r.height / r.width;
   const tall = ratio > TALL;
   const prods = (r.products || []).map((p) => `<span class="rv-prod">${esc(name(p))}</span>`).join("");
@@ -135,7 +148,14 @@ export async function initReviews() {
     try {
       const res = await fetch(BASE + "reviews.json", { cache: "no-cache" });
       if (res.ok) all = ((await res.json()).reviews || []).filter((r) => r.image && r.width && r.height);
-    } catch { /* no reviews: the sections stay hidden */ }
+    } catch { /* no screenshots */ }
+    try {
+      if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) {
+        const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/public_reviews`, { method: "POST", body: "{}",
+          headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" } });
+        if (res.ok) all = all.concat(((await res.json()) || []).filter((r) => r.body && r.product).map((r) => ({ ...r, products: [r.product] })));
+      }
+    } catch { /* no written reviews: the sections stay hidden if there are no screenshots either */ }
   }
   if (all.length) secs.forEach((s) => fill(s, all));
 }

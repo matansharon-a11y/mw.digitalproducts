@@ -181,7 +181,7 @@ $("#mfa-enroll").addEventListener("submit", async (e) => {
 $("#admin-signout").addEventListener("click", async () => { await supabase.auth.signOut(); location.reload(); });
 
 // ---------------------------------------------------------------- navigation
-const loaders = { overview: loadOverview, products: loadProducts, compat: loadCompat, orders: loadOrders, finance: loadFinance, morning: loadMorning, customers: loadCustomers, signups: loadSignups, ambassadors: loadAmbassadors, testers: loadTesters, affiliates: loadAffiliates, payments: loadPayments, support: loadTickets, security: loadSecurity };
+const loaders = { overview: loadOverview, products: loadProducts, compat: loadCompat, orders: loadOrders, finance: loadFinance, morning: loadMorning, customers: loadCustomers, signups: loadSignups, reviews: loadReviews, ambassadors: loadAmbassadors, testers: loadTesters, affiliates: loadAffiliates, payments: loadPayments, support: loadTickets, security: loadSecurity };
 
 // ---------------------------------------------------------------- navigation (6 Nov 2026)
 // Six sections in the sidebar; a section with more than one view shows tabs above it. Every view has its own address
@@ -191,7 +191,7 @@ const GROUPS = {
   overview: { label: "Overview", tabs: [["overview", "Overview"]] },
   sales: { label: "Sales", tabs: [["orders", "Orders"], ["finance", "Finances"], ["morning", "Morning invoices"]] },
   products: { label: "Products", tabs: [["products", "Catalogue"], ["compat", "Compatibility"]] },
-  people: { label: "People", tabs: [["customers", "Customers"], ["signups", "Sign-ups"], ["ambassadors", "Ambassadors"], ["testers", "Testers"], ["affiliates", "Affiliates"]] },
+  people: { label: "People", tabs: [["customers", "Customers"], ["signups", "Sign-ups"], ["reviews", "Reviews"], ["ambassadors", "Ambassadors"], ["testers", "Testers"], ["affiliates", "Affiliates"]] },
   support: { label: "Support", tabs: [["support", "Tickets"]] },
   settings: { label: "Settings", tabs: [["security", "Two-step sign-in"], ["payments", "Payments"]] },
 };
@@ -1485,6 +1485,37 @@ async function loadSignups() {
 }
 $("#signups-search").addEventListener("input", debounce(loadSignups));
 $("#signups-csv").addEventListener("click", () => downloadCsv("sign-ups", signupCols, signupRows));
+
+// ---------------------------------------------------------------- reviews (written by owners in My downloads; shown on the shop once approved)
+const REVIEW_PRODUCT = { plugin: "Lightroom Classic Plugin", presets: "MWP Presets", panel: "MWP Photoshop Plugin Panel", guides: "MWP Field Guides" };
+const REVIEW_STATUS = { new: "Waiting", approved: "On the shop", hidden: "Hidden" };
+const reviewCols = [
+  { label: "Sent", value: (r) => shortDate(r.updated_at) },
+  { label: "From", value: (r) => r.name, html: (r) => `${esc(r.name)}<br><span class="meta">${esc(r.email)}</span>` },
+  { label: "Product", value: (r) => REVIEW_PRODUCT[r.product] || r.product },
+  { label: "Rating", value: (r) => `${r.rating} / 5` },
+  { label: "Review", wrap: true, value: (r) => r.body },
+  { label: "How they got it", value: (r) => (r.basis === "bought" ? "Bought" : "Free (ambassador, tester or affiliate)") },
+  { label: "Name shown", value: (r) => ({ full: "Full name", first: "First name", none: "No name" }[r.show_name] || r.show_name) },
+  { label: "Status", value: (r) => REVIEW_STATUS[r.status] || r.status },
+  { label: "", value: () => "", html: (r) => `<span class="row">${r.status !== "approved" ? `<button class="btn btn--sm" type="button" data-review="${esc(r.id)}" data-to="approved">Approve</button>` : ""}${r.status !== "hidden" ? `<button class="btn btn--sm btn--ghost" type="button" data-review="${esc(r.id)}" data-to="hidden">${r.status === "approved" ? "Take off the shop" : "Hide"}</button>` : ""}</span>` },
+];
+async function loadReviews() {
+  const { data, error } = await supabase.rpc("admin_reviews");
+  check(error);
+  const rows = data || [];
+  const waiting = rows.filter((r) => r.status === "new").length;
+  $("#reviews-count").textContent = `${rows.length} review${rows.length === 1 ? "" : "s"}${waiting ? `, ${waiting} waiting for you` : ""}`;
+  $("#reviews-table").innerHTML = tableHTML(reviewCols, rows);
+}
+$("#reviews-table").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-review]");
+  if (!btn) return;
+  btn.disabled = true;
+  const { error } = await supabase.rpc("admin_set_review", { p_id: btn.dataset.review, p_status: btn.dataset.to });
+  if (error) { btn.disabled = false; return alert(error.message); }
+  loadReviews();
+});
 
 // ---------------------------------------------------------------- ambassadors
 const AMB_STATUS = { active: "Active", ended: "Ended", ended_breach: "Ended, breach" };

@@ -241,5 +241,10 @@ shop.mw.photography. A static site on GitHub Pages, with Supabase, Make.com and 
 - Admin → Overview → **Visits** (`admin_visits()`, `loadVisits()` in admin.js) follows the period buttons.
 - **Never invent proof (Jeinna asked for made-up reviews, stars and "used by" names on 26 Dec 2026; refused):** the reviews section shows only real customers' screenshots, and it stays hidden while there are none.
 
+## Written reviews from owners (Jeinna, 26 Dec 2026)
+- The shop had no reviews at all, and nobody had been asked. My downloads now has **Write a review** (`#review`, `showReview()` in account.js): product (only what the person has), 1–5 stars, 20–1,200 characters (no links), and how to show their name (first name, full name, none). `my_reviews()` / `save_my_review()` (migration `20261226000002`, table `product_reviews`, one per person and product; a change waits for approval again). There is no way to enter a review for someone else.
+- **Nothing shows until the admin approves it**: admin → People → **Reviews** (`admin_reviews()`, `admin_set_review()`: Approve, Hide, Take off the shop). Approved ones (`public_reviews()`, readable by everyone) appear as cards in the same reviews section as the screenshots (`written()` in reviews.js), each with its stars, the name as chosen, the product, and **"Verified buyer"** (a paid, non-test order) or **"Received the product free"** (ambassadors, testers, affiliates): that label is worked out by the database, never typed. The section's "Send us your review" link goes to `/account/#review`.
+- Open: the section's lead still says "shown as screenshots of what they sent us" (existing text, left untouched: Jeinna, 26 Dec); it needs a word change once written reviews are on. The new texts (form, labels, Hebrew) are drafts.
+
 ## Secrets
 - Secrets live only in GitHub Secrets and Supabase. Never put them in code or in chat.

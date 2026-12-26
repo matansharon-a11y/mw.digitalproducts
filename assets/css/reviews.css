@@ -75,3 +75,11 @@ html.rv-open{overflow:hidden}
 
 /* chip labels in both languages on pages the Hebrew build translates */
 html[lang="he"] .rv-he{display:inline}
+/* written reviews (owners write them in My downloads; shown after approval), with how the writer got the product */
+.rv-card.rv-text{padding:22px 22px 16px}
+.rv-quote{margin:0}
+.rv-quote p{margin:12px 0 0;font-size:15.5px;line-height:1.65;color:#E6ECEF;white-space:pre-line;overflow-wrap:anywhere}
+.rv-stars{font-size:17px;letter-spacing:2px;color:rgba(254,251,241,.2)}
+.rv-stars b{font-weight:400;color:#F4AF56}
+.rv-card.rv-text figcaption{margin:16px 0 0}
+.rv-who{font-weight:700;color:#FEFBF1}
