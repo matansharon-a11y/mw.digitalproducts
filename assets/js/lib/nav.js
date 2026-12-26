@@ -8,6 +8,12 @@
     a.id = "mwp-a11y-js"; a.src = "/assets/js/lib/a11y.js"; a.async = true;
     (document.head || document.documentElement).append(a);
   }
+  // The shop's own visit counter (visit.js, 26 Dec 2026): no cookie, nothing kept on the device.
+  if (!document.getElementById("mwp-visit-js")) {
+    const v = document.createElement("script");
+    v.id = "mwp-visit-js"; v.src = "/assets/js/lib/visit.js"; v.async = true;
+    (document.head || document.documentElement).append(v);
+  }
   // An emailed account link (reset password, confirm email, sign in) that lands on another page than My downloads,
   // e.g. the home page when the email's button points at the site's address: forward it there, code and all.
   (function forwardAccountLink() {

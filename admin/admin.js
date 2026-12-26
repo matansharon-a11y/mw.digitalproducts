@@ -301,6 +301,30 @@ async function loadOverview() {
       </tbody></table>`
     : `<p class="meta" style="margin-top:var(--s-3)">No sales in this period yet.</p>`;
   loadNewAccounts();
+  loadVisits();
+}
+
+// Visits (the shop's own counter: visit.js → the hit function → admin_visits, migration 20261226000001)
+async function loadVisits() {
+  const box = $("#visits");
+  const { data: v, error } = await supabase.rpc("admin_visits", { p_days: periodDays });
+  if (error) { box.innerHTML = `<p class="meta">${esc(error.message)}</p>`; return; }
+  $("#visits-note").textContent = v.since ? `counting since ${shortDate(v.since)}` : "nothing counted yet";
+  const t = v.total, by = v.by || {};
+  const pct = (n) => (t.visits ? ` (${Math.round((n / t.visits) * 100)}% of visits)` : "");
+  const tbl = (title, rows, name) => rows && rows.length
+    ? `<div><h3 class="meta" style="margin:var(--s-3) 0 var(--s-1)">${title}</h3><table class="table"><tbody>${rows.map((r) => `<tr><td>${esc(name ? name(r.label) : r.label)}</td><td class="num">${r.n}</td></tr>`).join("")}</tbody></table></div>` : "";
+  box.innerHTML = `<div class="tiles" style="margin-top:var(--s-3)">
+      <div class="tile"><span class="tile__label">Visits</span><span class="tile__value">${t.visits}</span><span class="tile__sub">${t.views} page views</span></div>
+      <div class="tile"><span class="tile__label">Add to cart clicks</span><span class="tile__value">${t.carts}</span><span class="tile__sub">${pct(t.carts).replace(/^ \(|\)$/g, "")}</span></div>
+      <div class="tile"><span class="tile__label">Checkout clicks</span><span class="tile__value">${t.checkouts}</span><span class="tile__sub">${pct(t.checkouts).replace(/^ \(|\)$/g, "")}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s-4)">
+      ${tbl("Came from", by.source)}${tbl("First page", by.landing)}
+      ${tbl("Country", by.country, (c) => (c === "unknown" ? "Unknown" : countryName(c)))}${tbl("Device", by.device)}
+      ${tbl("Add to cart clicked on", by.cart_page)}
+      ${v.daily.length ? `<div><h3 class="meta" style="margin:var(--s-3) 0 var(--s-1)">Day · visits · cart · checkout</h3><table class="table"><tbody>${v.daily.slice(0, 14).map((d) => `<tr><td>${shortDate(d.day)}</td><td class="num">${d.visits}</td><td class="num">${d.carts}</td><td class="num">${d.checkouts}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    </div>`;
 }
 
 // New accounts without a paid order in the period (admin_new_accounts, migration 20261105000002)

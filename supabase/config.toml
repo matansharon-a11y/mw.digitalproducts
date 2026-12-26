@@ -45,3 +45,6 @@ verify_jwt = false   # Dodo Payments: verified by its Standard Webhooks signatur
 
 [functions.claim]
 verify_jwt = false   # thank-you page after a guest checkout: checks the payment with Dodo and its one-time code (metadata.claim)
+
+[functions.hit]
+verify_jwt = false   # the shop's visit counter: public, no personal data kept, always answers 204
